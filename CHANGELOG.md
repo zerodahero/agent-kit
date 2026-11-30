@@ -3,6 +3,12 @@
 Every release ships the `zerodahero-skills` and `zerodahero-plan-capture` plugins and the
 `opencode-zerodahero` npm package at one version.
 
+## [0.7.2] - 2026-11-30
+
+### Fixed
+
+- **plan-review:** Print the anchor before the approval question
+
 ## [0.7.1] - 2026-11-25
 
 ### Fixed
