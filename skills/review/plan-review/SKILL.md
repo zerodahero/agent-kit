@@ -76,11 +76,13 @@ Non-goals: N1 an import UI · N2 dedupe against existing benefits
 The anchor is the plan's list of decisions. The plan body cites anchor IDs (`A3`) and
 explains *how* each item is built, without a second list of the same choices.
 
-Show the anchor in one `AskUserQuestion`, with an option preview of one line per item,
-`A1 · architecture · yes · agreed — <item>`, under the purpose and risk lines: "Approve",
-plus "Edit" for changes through Other. Apply the user's edits and ask again. This step is
-done when the user approves. Write the anchor to the top of the plan file, under the
-title. From here on, the anchor changes only by the user's hand.
+Print the full anchor in chat first, in the format above: purpose, risk, the table, and
+non-goals. Then ask in one `AskUserQuestion` whether to approve the printed anchor:
+"Approve", plus "Edit" for changes through Other. Keep the anchor out of the question
+and its option previews. The question has too little room for the table. Apply the
+user's edits, print the revised anchor, and ask again. This step is done when the user
+approves. Write the anchor to the top of the plan file, under the title. From here on,
+the anchor changes only by the user's hand.
 
 ## 3. Write the plan
 
