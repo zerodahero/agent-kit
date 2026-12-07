@@ -60,6 +60,19 @@ def apply_round(plan, n, session="ses_1"):
     return ok("apply", plan, FIXTURES / f"round{n}.md", session)
 
 
+def users_fix(plan, low=False):
+    """Round 1 merged, and the user ordered L-01 (and L-02 when low) fixed."""
+    ok("init", plan)
+    apply_round(plan, 1)
+    ids = ["L-01", "L-02"] if low else ["L-01"]
+    ok("set", plan, stdin="".join(f"{i} | status | escalated\n" for i in ids))
+    ok(
+        "set",
+        plan,
+        stdin="".join(f"{i} | decision | human-decided: fix — the user wants it\n" for i in ids),
+    )
+
+
 # init
 
 
@@ -90,11 +103,11 @@ def test_init_needs_an_anchor(tmp_path):
 # apply
 
 
-def test_apply_maps_new_keys_and_defers_low_findings(plan):
+def test_apply_opens_every_new_finding(plan):
     ok("init", plan)
     out = apply_round(plan, 1)
     assert "key map: R1-F1 → L-01, R1-F2 → L-02" in out
-    assert "decide (new or regressed): L-01" in out
+    assert "decide (new or regressed): L-01, L-02" in out
 
     table, signals, header = rows(plan)
     assert table["L-01"] == [
@@ -107,7 +120,7 @@ def test_apply_maps_new_keys_and_defers_low_findings(plan):
         "none",
         "—",
     ]
-    assert table["L-02"][4:6] == ["defer — low", "deferred"]
+    assert table["L-02"][4:6] == ["", "open"], "a Low waits for the author's decision"
     assert table["L-02"][3] == r"§Steps — Step names use a \| pipe."
     assert signals == [["1", "1", "—", "—", "—", "—", "§Backfill (1)"]]
     assert header["Rounds"] == "1"
@@ -123,8 +136,8 @@ def test_apply_closes_only_the_decision_a_disposition_matches(plan):
 
     table, _, _ = rows(plan)
     assert table["L-01"][5] == "resolved"
-    assert table["L-02"][5] == "deferred", "a deferred row takes no disposition"
-    assert "L-02 rebuttal-accepted (decision: defer — low, status: deferred)" in out
+    assert table["L-02"][5] == "open", "an undecided row takes no closing disposition"
+    assert "L-02 rebuttal-accepted (decision: none, status: open)" in out
 
 
 def test_apply_translates_depends_and_reports_shifts_and_repeats(plan):
@@ -197,9 +210,57 @@ def test_set_changes_cells_and_the_header(plan):
 def test_set_defer_closes_a_low_finding_at_once(plan, tmp_path):
     ok("init", plan)
     apply_round(plan, 1)
-    ok("set", plan, stdin="L-02 | status | open\nL-02 | decision | defer — later\n")
+    ok("set", plan, stdin="L-02 | decision | defer — later\n")
     table, _, _ = rows(plan)
     assert table["L-02"][5] == "deferred"
+
+
+def test_reviewer_verifies_a_users_fix(plan):
+    users_fix(plan)
+    table, _, _ = rows(plan)
+    assert table["L-01"][4:6] == ["human-decided: fix — the user wants it", "open"]
+    out = apply_round(plan, 2)
+    table, _, _ = rows(plan)
+    assert table["L-01"][5] == "resolved"
+    assert "dispositions not applied (check by hand): L-02" in out
+
+
+@pytest.mark.parametrize("answer", ["accept risk", "drop"])
+def test_a_users_accept_risk_or_drop_closes_at_once(plan, answer):
+    ok("init", plan)
+    apply_round(plan, 1)
+    ok("set", plan, stdin=f"L-01 | decision | human-decided: {answer} — the user said so\n")
+    table, _, _ = rows(plan)
+    assert table["L-01"][5] == f"human-decided: {answer}"
+    out = apply_round(plan, 2)
+    assert f"L-01 verified-fixed (decision: human-decided: {answer}" in out
+    assert rows(plan)[0]["L-01"][5] == f"human-decided: {answer}"
+
+
+@pytest.mark.parametrize(("report", "status"), [("still_open", "open"), ("disputed", "disputed")])
+def test_an_unverified_users_fix_is_never_put_back_to_the_author(plan, report, status):
+    users_fix(plan, low=True)
+    out = ok("apply", plan, FIXTURES / f"round2_{report}.md", "ses_1")
+    assert (
+        "user's fix, not yet verified (revise or escalate again, never re-decide): "
+        f"L-01 {status}, L-02 {status}"
+    ) in out
+    assert "decide (new or regressed): none" in out
+    assert "still open (keep or change the decision): none" in out
+    disputed = "L-01, L-02" if status == "disputed" else "none"
+    assert f"disputed: {disputed}" in out
+    table, _, _ = rows(plan)
+    assert table["L-01"][4:6] == ["human-decided: fix — the user wants it", status]
+
+
+def test_set_refuses_to_replace_a_users_decision(plan):
+    users_fix(plan)
+    before = plan.read_text()
+    err = fails("set", plan, stdin="L-01 | decision | accept — mine now\n")
+    assert "L-01 holds the user's decision" in err
+    assert plan.read_text() == before
+    ok("set", plan, stdin="L-01 | decision | human-decided: drop — the user changed it\n")
+    assert rows(plan)[0]["L-01"][5] == "human-decided: drop"
 
 
 @pytest.mark.parametrize(

@@ -1,3 +1,5 @@
 interface:
   display_name: "Glossary"
   short_description: "Check a branch's domain terms and rename"
+policy:
+  allow_implicit_invocation: false

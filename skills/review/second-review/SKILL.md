@@ -16,6 +16,10 @@ your read stays independent.
 
 ## 1. Name yourself
 
+The arguments come from the invocation. Where a harness leaves the placeholder
+unfilled, still starting with a dollar sign, as Codex does, take them from the message
+that invoked this skill.
+
 The **reviewer name** is the first word of `$ARGUMENTS` when it is not a git ref or a
 path. Otherwise it is `<harness>-<model>` in lowercase, with spaces and dots as `-`:
 `opencode-gpt-5`, `codex-o4-mini`, `claude-code-sonnet-4-5`.
@@ -41,7 +45,9 @@ note.
 
 Write the report to `.claude/plan/second-review-<branch>-<reviewer name>.md` at the git
 top level, where `<branch>` is `git branch --show-current | tr / -`. Overwrite any earlier
-report of your own. Create `.claude/plan/.gitignore` containing `*` when it is missing.
+report of your own. `/review` and outside runners, such as Kandev, read the report from
+this path, so keep it stable. Create `.claude/plan/.gitignore` containing `*` when it is
+missing.
 
 The report is the method's report, with one line above it:
 

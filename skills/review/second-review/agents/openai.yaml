@@ -1,3 +1,5 @@
 interface:
   display_name: "Second Review"
   short_description: "Independent branch review, written to a file"
+policy:
+  allow_implicit_invocation: false

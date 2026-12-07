@@ -20,6 +20,10 @@ skill. It sits at `.claude/plan/second-review-<branch>-<reviewer>.md`. Its first
 
 ## Resolve the plan
 
+The arguments come from the invocation. Where a harness leaves the placeholder
+unfilled, still starting with a dollar sign, as Codex does, take them from the message
+that invoked this skill.
+
 Where `$ARGUMENTS` starts with the word `full`, set it aside for the mode below. Where it
 starts with `second`, set that aside too, along with the token after it when that token
 holds a `/`, names no existing path, and is no git ref (`git rev-parse --verify --quiet

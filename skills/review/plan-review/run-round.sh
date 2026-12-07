@@ -112,7 +112,7 @@ done < <(printf '%s\n' "$instructions" | sed -n 's/^Attach:[[:space:]]*//p')
   echo "- Round input sha256: $hash"
   echo "- The attached round input is the plan for this round."
   if [ "$round" -eq 1 ]; then
-    echo "- PLAN-REVIEW-METHOD.md is attached. Follow it in every round. LEDGER-FORMAT.md is attached for reference: it is how the author records your findings."
+    echo "- PLAN-REVIEW-METHOD.md is attached. Follow it in every round. ANCHOR-FORMAT.md and LEDGER-FORMAT.md are attached for reference: they define the plan's anchor and how the author records your findings."
   fi
   if [ "$round" -gt 1 ]; then
     echo
@@ -133,7 +133,8 @@ args=(run --agent plan-reviewer --session "$session" --title "plan-review $slug"
 [ -n "$model" ] && args+=(--model "$model")
 # The method rides along until a round has succeeded: round 1 only, on every attempt.
 if [ "$round" -eq 1 ]; then
-  args+=(--file "$skill_dir/PLAN-REVIEW-METHOD.md" --file "$skill_dir/LEDGER-FORMAT.md")
+  args+=(--file "$skill_dir/PLAN-REVIEW-METHOD.md" --file "$skill_dir/ANCHOR-FORMAT.md"
+    --file "$skill_dir/LEDGER-FORMAT.md")
 fi
 if [ "${#attachments[@]}" -gt 0 ]; then
   args+=("${attachments[@]}")

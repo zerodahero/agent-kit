@@ -16,6 +16,10 @@ SHA, so the wizard shows the same thing every time it runs.
 
 ## 1. Pin the range
 
+The arguments come from the invocation. Where a harness leaves the placeholder
+unfilled, still starting with a dollar sign, as Codex does, take them from the message
+that invoked this skill.
+
 - **Repo:** `git rev-parse --show-toplevel`, as an absolute path.
 - **Branch:** `git branch --show-current`. When it is empty, stop and ask the user to check
   out the branch to review.

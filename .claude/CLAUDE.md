@@ -13,6 +13,8 @@ repo an opencode v2 plugin, published to npm as `opencode-zerodahero`.
 - Drafts live in `skills/drafts/` and stay out of the `skills` list.
 - Every skill directory has `agents/openai.yaml` with `interface.display_name` and a
   `short_description` under 60 characters. Codex and skills.sh read it.
+- A skill with `disable-model-invocation: true` also sets
+  `policy.allow_implicit_invocation: false` in its `openai.yaml`. Codex reads only that.
 - `scripts/check-skills.sh` checks the `skills` list and every `openai.yaml`.
 - `evals/` holds skill-triggering evals. `mise run eval` runs them locally, calls the
   model, and costs about $1. CI does not run them. Add a case when a skill's

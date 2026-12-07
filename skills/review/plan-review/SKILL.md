@@ -14,7 +14,8 @@ The reviewer's feedback is input, not authority. So is yours to it. Accept a poi
 because it is right, never to converge. What the two of you cannot settle goes to the
 user.
 
-**Files.** [LEDGER-FORMAT.md](LEDGER-FORMAT.md) defines the ledger: read it before the
+**Files.** [ANCHOR-FORMAT.md](ANCHOR-FORMAT.md) defines the anchor: read it before you
+draft one. [LEDGER-FORMAT.md](LEDGER-FORMAT.md) defines the ledger: read it before the
 first merge. [PLAN-REVIEW-METHOD.md](PLAN-REVIEW-METHOD.md) is the reviewer's method:
 read it to know what its reports hold. Two scripts in this directory do the mechanical
 work: `run-round.sh` runs each round, and `ledger.py` maintains the ledger.
@@ -49,34 +50,10 @@ kebab-cased (`release-await-deploy`), and keep it for the whole loop.
 
 The **anchor** is a locked block at the top of the plan. It records what the scoping
 agreed, so both agents measure direction against it and never against each other. Draft
-it from the scoping conversation:
+it from the scoping conversation, in the format [ANCHOR-FORMAT.md](ANCHOR-FORMAT.md)
+gives.
 
-```markdown
-## Anchor v1 (locked: only the user edits)
-
-Purpose: <one sentence>
-
-Risk: <what failure costs here, such as "internal tooling, a human watches every run">
-
-| # | Item | Kind | Load-bearing | Source |
-|---|---|---|---|---|
-| A1 | Import runs as a Temporal workflow, one activity per row batch | architecture | yes | agreed |
-| A2 | New `benefit_import` table; `benefit` schema unchanged | data model | yes | you |
-| A3 | Partial failure keeps good rows and reports bad ones | behaviour | no | inferred |
-
-Non-goals: N1 an import UI · N2 dedupe against existing benefits
-```
-
-- **Kind**: architecture, data model, external contract, scope boundary, behaviour, or
-  constraint. The first four are load-bearing.
-- **Source**: `you` (the user said it), `agreed` (you proposed it, the user accepted), or
-  `inferred` (nobody discussed it). Inferred items are where the user looks hardest.
-- **Risk** sets how hard the reviewer grades. Without it, every round adds hardening.
-
-The anchor is the plan's list of decisions. The plan body cites anchor IDs (`A3`) and
-explains *how* each item is built, without a second list of the same choices.
-
-Print the full anchor in chat first, in the format above: purpose, risk, the table, and
+Print the full anchor in chat first, in that format: purpose, risk, the table, and
 non-goals. Then ask in one `AskUserQuestion` whether to approve the printed anchor:
 "Approve", plus "Edit" for changes through Other. Keep the anchor out of the question
 and its option previews. The question has too little room for the table. Apply the
@@ -173,14 +150,17 @@ ${CLAUDE_SKILL_DIR}/ledger.py apply <plan path> <report path> <session>
 ```
 
 It gives each new key the next ledger ID, applies the reviewer's dispositions by the
-closure table in [LEDGER-FORMAT.md](LEDGER-FORMAT.md), reopens regressions, records each
-🔵 as deferred, and adds the signals row. It prints the key map, the load-bearing shifts,
-the disputed items, the reviewer's `Recommend`, and the IDs that need your decision.
-Keep the key map for the next round.
+closure table in [LEDGER-FORMAT.md](LEDGER-FORMAT.md), reopens regressions, and adds the
+signals row. It prints the key map, the load-bearing shifts, the disputed items, the
+reviewer's `Recommend`, the user's fixes not yet verified, and the IDs that need your
+decision. Keep the key map for the next round.
 
-1. Decide every ID under `decide`: **accept**, **rebut**, or **defer**, each with a
-   one-line reason. Review each ID under `still open` too, and change its decision only
-   when you now see it differently. Write all decisions in one call:
+1. Decide every ID under `decide`, Lows included: **accept**, **rebut**, or **defer**,
+   each with a one-line reason. A `defer` on a 🔵 closes it at once. Review each ID under
+   `still open` too, and change its decision only when you now see it differently.
+   Never re-decide an ID under `user's fix, not yet verified`: the user decided it.
+   Revise the plan again, or escalate it again when the reviewer disputes it. `set`
+   refuses to replace a `human-decided:` decision. Write all decisions in one call:
 
    ```bash
    ${CLAUDE_SKILL_DIR}/ledger.py set <plan path> <<'EOF'
@@ -213,16 +193,16 @@ Keep the key map for the next round.
 
 Take the first row that matches:
 
-| State                                                                   | Next                                                                                                                                                                                                             |
-| ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A load-bearing shift, from either agent                                 | **Halt.** Set the ledger status to `halted` and escalate it now (step 7). The rest of the review waits on the answer.                                                                                            |
-| An item rebutted twice (**ping-pong**)                                  | Escalate it now.                                                                                                                                                                                                 |
-| An item the reviewer marked `disputed`                                  | Escalate it now.                                                                                                                                                                                                 |
-| Half or more of this round's new 🔴/🟡 are `fix-caused`, and at least 2 | Escalate them now. Your fixes are creating problems. `new-surface` findings never count here: new design draws new findings.                                                                                     |
-| The reviewer's header says `Recommend: stop`                            | Escalate every open 🔴 and 🟡 (step 7), with the reviewer's reason.                                                                                                                                              |
-| Every 🔴 and 🟡 is closed by the closure table, or `escalated`          | Go to step 7 with whatever is escalated, then step 8.                                                                                                                                                            |
-| `N` is under 5                                                          | Run round `N + 1`.                                                                                                                                                                                               |
-| `N` is 5 or more                                                        | Ask the user whether to run another round. Show this round's signals row, the open items, and your recommendation. On a no, escalate every open 🔴 and 🟡 (step 7), so none reaches the user as silently closed. |
+| State                                                                                                        | Next                                                                                                                                                                                                                                                                      |
+| ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A load-bearing shift, from either agent                                                                      | **Halt.** Set the ledger status to `halted` and escalate it now (step 7). The rest of the review waits on the answer.                                                                                                                                                     |
+| An item rebutted twice (**ping-pong**)                                                                       | Escalate it now.                                                                                                                                                                                                                                                          |
+| An item the reviewer marked `disputed`                                                                       | Escalate it now.                                                                                                                                                                                                                                                          |
+| Half or more of this round's new 🔴/🟡 are `fix-caused`, and at least 2                                      | Escalate them now. Your fixes are creating problems. `new-surface` findings never count here: new design draws new findings.                                                                                                                                              |
+| The reviewer's header says `Recommend: stop`                                                                 | Escalate every open 🔴 and 🟡 and every unverified `human-decided: fix` (step 7), with the reviewer's reason.                                                                                                                                                             |
+| Every 🔴 and 🟡 is closed by the closure table, or `escalated`, and every `human-decided: fix` is `resolved` | Go to step 7 with whatever is escalated, then step 8.                                                                                                                                                                                                                     |
+| `N` is under 5                                                                                               | Run round `N + 1`.                                                                                                                                                                                                                                                        |
+| `N` is 5 or more                                                                                             | Ask the user whether to run another round. Show this round's signals row, the open items, and your recommendation. On a no, escalate every open 🔴 and 🟡 and every unverified `human-decided: fix`, Lows included (step 7), so none reaches the user as silently closed. |
 
 An accepted fix closes only when the reviewer verifies it, so the last round of a loop
 is a verification round.
@@ -233,11 +213,21 @@ Write each escalation into the ledger's `### Escalations`, grouped by `Depends o
 the format LEDGER-FORMAT.md gives. Then ask the user with `AskUserQuestion`, up to 4
 questions per call, one dependency round at a time, with your recommendation first.
 
-Record each answer as `human-decided: fix`, `accept risk`, or `drop`. Where an answer
+Record each answer as the item's decision, with a one-line reason, in one `set` call:
+
+```bash
+${CLAUDE_SKILL_DIR}/ledger.py set <plan path> <<'EOF'
+L-03 | decision | human-decided: fix — the user wants the rollback
+L-05 | decision | human-decided: accept risk — a human watches every import
+EOF
+```
+
+`human-decided: fix` reopens the item, and the reviewer verifies it like an accept.
+`human-decided: accept risk` and `human-decided: drop` close it at once. Where an answer
 changes what an anchor item decides, the user has edited the anchor: write it as
-`Anchor v<K+1>` with a one-line changelog, and tell the reviewer next round, as in step 8. Answers of `fix`
-reopen their items as accepted. Revise, and run another round so the reviewer verifies
-them. After a halt, continue the loop from step 4.
+`Anchor v<K+1>` with a one-line changelog, as
+[ANCHOR-FORMAT.md](ANCHOR-FORMAT.md) says, and tell the reviewer next round, as in step
+8. After a `fix`, revise, and run another round so the reviewer verifies it. After a halt, continue the loop from step 4.
 
 ## 8. Hand off
 

@@ -36,6 +36,9 @@ DISPOSITION_STATUS = {
 # A closing disposition applies only to the decision it closes, per the closure table.
 CLOSES = {"verified-fixed": "accept", "rebuttal-accepted": "rebut", "deferral-accepted": "defer"}
 OPEN_STATUSES = ("open", "disputed", "escalated")
+HUMAN = "human-decided:"
+# A user's answer that closes its row at once, with the answer as the status.
+HUMAN_CLOSES = ("human-decided: accept risk", "human-decided: drop")
 SEVS = ("🔴", "🟡", "🔵")
 PIPE = re.compile(r"(?<!\\)\|")
 
@@ -58,6 +61,16 @@ def table_head(cols):
 
 def parse_row(line):
     return [c.strip() for c in PIPE.split(line.strip())[1:-1]]
+
+
+def decision_kind(row):
+    """The decision as the closure table reads it: a user's fix closes like an accept."""
+    return "accept" if row[4].startswith(f"{HUMAN} fix") else row[4]
+
+
+def users_fix(row):
+    """A fix the user ordered that the reviewer has not verified yet."""
+    return row[4].startswith(f"{HUMAN} fix") and row[5] in ("open", "disputed")
 
 
 class Plan:
@@ -233,7 +246,7 @@ def apply(path, report, session):
         if (
             row[5] not in OPEN_STATUSES
             or disp not in DISPOSITION_STATUS
-            or (wanted and not row[4].startswith(wanted))
+            or (wanted and not decision_kind(row).startswith(wanted))
         ):
             mismatched.append(f"{lid} {disp} (decision: {row[4] or 'none'}, status: {row[5]})")
             continue
@@ -248,21 +261,19 @@ def apply(path, report, session):
         if f["key"] in keymap:
             lid = keymap[f["key"]]
             raised = f"{rnd} · {f['key']}" + (f" · {f['tag']}" if f["tag"] else "")
-            low = f["sev"] == "🔵"
             plan.rows.append(
                 [
                     lid,
                     f["sev"],
                     raised,
                     esc(f["finding"]),
-                    "defer — low" if low else "",
-                    "deferred" if low else "open",
+                    "",
+                    "open",
                     esc(shift),
                     translate(f["depends"]),
                 ]
             )
-            if not low:
-                needs.append(lid)
+            needs.append(lid)
         else:
             # A ledger ID in the key column is a regression of a resolved item.
             row = plan.row(f["key"])
@@ -271,10 +282,13 @@ def apply(path, report, session):
             row[6] = esc(shift)
             needs.append(f["key"])
 
+    # The user decided these: the author revises or escalates again, never re-decides.
+    users = [r for r in plan.rows if users_fix(r)]
+    needs = [lid for lid in needs if not users_fix(plan.row(lid))]
     still = [
         r[0]
         for r in plan.rows
-        if r[5] in ("open", "disputed") and r[1] != "🔵" and r[0] not in needs
+        if r[5] in ("open", "disputed") and r[1] != "🔵" and r[0] not in needs and not users_fix(r)
     ]
 
     blocking = [f for f in findings if f["key"] in keymap and f["sev"] != "🔵"]
@@ -317,6 +331,10 @@ def apply(path, report, session):
     print(f"recommend: {header.get('Recommend', 'continue')}")
     print("repeated keys (first kept): " + (", ".join(repeats) or "none"))
     print("dispositions not applied (check by hand): " + ("; ".join(mismatched) or "none"))
+    print(
+        "user's fix, not yet verified (revise or escalate again, never re-decide): "
+        + (", ".join(f"{r[0]} {r[5]}" for r in users) or "none")
+    )
     print("decide (new or regressed): " + (", ".join(needs) or "none"))
     print("still open (keep or change the decision): " + (", ".join(still) or "none"))
 
@@ -349,10 +367,25 @@ def set_cells(path):
         if field not in columns:
             die(f"unknown field `{field}`. Use one of: {', '.join(columns)}.")
         row = plan.row(target)
+        if field == "decision" and row[4].startswith(HUMAN) and not value.startswith(HUMAN):
+            die(
+                f"{target} holds the user's decision, `{row[4]}`. Revise the plan or "
+                "escalate again; only a new `human-decided:` answer replaces it."
+            )
         row[columns[field]] = esc(value)
-        # A deferral on a 🔵 closes at once; every other decision waits on the reviewer.
-        if field == "decision" and value.startswith("defer") and row[1] == "🔵":
+        if field != "decision":
+            continue
+        # A deferral on a 🔵 closes at once, and so does a user's accept risk or drop.
+        # A user's fix reopens the row for the reviewer to verify. Every other decision
+        # waits on the reviewer.
+        if value.startswith("defer") and row[1] == "🔵":
             row[5] = "deferred"
+        elif value.startswith(f"{HUMAN} fix"):
+            row[5] = "open"
+        else:
+            closing = next((h for h in HUMAN_CLOSES if value.startswith(h)), None)
+            if closing:
+                row[5] = closing
     plan.save()
     print("ledger updated")
 

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Every shipped skill is in the plugin's skills list, every list entry is a skill, and
 # every skill directory, drafts included, has agents/openai.yaml with a display name and
-# a short description under 60 characters. Reports every failure, then exits 1.
+# a short description under 60 characters. A skill with disable-model-invocation: true
+# also turns off implicit invocation there. Reports every failure, then exits 1.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -24,6 +25,17 @@ field() {
       print
       exit
     }
+  ' "$1"
+}
+
+# Whether an openai.yaml turns off implicit invocation: a top-level policy: block with a
+# direct child line `  allow_implicit_invocation: false`, unquoted. Codex reads this, not
+# the SKILL.md frontmatter's disable-model-invocation.
+implicit_off() {
+  awk '
+    /^[^[:space:]#]/ { in_policy = ($0 ~ /^policy:[[:space:]]*$/); next }
+    in_policy && /^  allow_implicit_invocation: false[[:space:]]*$/ { found = 1 }
+    END { exit !found }
   ' "$1"
 }
 
@@ -59,6 +71,10 @@ while IFS= read -r skill_md; do
     fail "$yaml has no interface.short_description."
   elif [ "${#short}" -ge 60 ]; then
     fail "$yaml has a short_description of ${#short} characters. Shorten it to under 60."
+  fi
+
+  if grep -qx 'disable-model-invocation: true' "$skill_md" && ! implicit_off "$yaml"; then
+    fail "$skill_md sets disable-model-invocation: true, but $yaml does not turn off implicit invocation. Add a top-level policy: block with the line '  allow_implicit_invocation: false'."
   fi
 done < <(find skills -name SKILL.md | sort)
 

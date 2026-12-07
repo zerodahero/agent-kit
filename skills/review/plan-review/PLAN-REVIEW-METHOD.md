@@ -19,7 +19,8 @@ Each round's message names:
 
 The **anchor** is the locked block at the top of the plan, with a version (`Anchor v1`).
 It records what the user and the author agreed before the plan existed: purpose, a
-**risk** line, items marked **load-bearing** or not, and non-goals. The user alone edits it. When the message
+**risk** line, items marked **load-bearing** or not, and non-goals. ANCHOR-FORMAT.md,
+attached in round 1, defines it. The user alone edits it. When the message
 names a new anchor version, that version supersedes every earlier one, including the one
 in your history. Measure against the current version.
 
@@ -55,6 +56,9 @@ catch.
   half-completes, or runs twice.
 - **Migration, rollback and data integrity.** Destructive changes, backfills, ordering
   between deploy and migration, the way back.
+- **Deploy order.** Whether the infra, config, or schema the code needs can ship in its
+  own PR and deploy before the code that depends on it. Where that split exists and the
+  plan does not use it, report a 🟡.
 - **Authorization, secrets and PII.** New surfaces, who can reach them, what they log or
   return.
 - **Workflow determinism**, where the plan touches Temporal or another replayed workflow
@@ -83,12 +87,13 @@ not. The depth line holds in every round until the author sends a new one.
 
 ## 4. Rounds 2 and later
 
-Work these in order. This step is done when every ID the ledger lists as open, rebutted,
-or deferred has a disposition, and the diff and the anchor re-check each have a finding
+Work these in order. This step is done when every ID whose ledger status is `open` or
+`disputed` has a disposition, and the diff and the anchor re-check each have a finding
 or a one-line note.
 
-1. **Dispositions.** Give every ID that the ledger lists as `open`, `disputed`, rebutted,
-   or deferred exactly one:
+1. **Dispositions.** Give every ID whose ledger **status** is `open` or `disputed`
+   exactly one, whatever its decision: accept, rebut, defer, or `human-decided: fix`. A
+   closed row, such as a deferred 🔵 or `human-decided: drop`, gets none:
    - `verified-fixed`: the round input fixes it. Quote the fixing text.
    - `rebuttal-accepted`: the author's rebuttal holds.
    - `deferral-accepted`: deferring it is sound for this plan.

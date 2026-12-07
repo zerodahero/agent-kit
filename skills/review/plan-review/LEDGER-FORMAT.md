@@ -15,7 +15,8 @@ One line under the heading:
 
 `Reviewer: <name> · Session: <id> · Rounds: 3 · Anchor: v1 · Status: converged`
 
-`Rounds` counts successful rounds. `Status` is `in review`, `converged`, `escalated`, or
+`Session` is the reviewer's session ID. A runner that does not expose one writes a stable
+ID of its own, such as `kandev-<task id>`, or `—`. `Rounds` counts successful rounds. `Status` is `in review`, `converged`, `escalated`, or
 `halted` (a load-bearing shift stopped the loop).
 
 ## Table
@@ -34,7 +35,10 @@ One line under the heading:
 - **Finding**: the plan section and the first sentence of the reviewer's finding. The
   evidence stays in the round's report, `.claude/plan/plan-review-<slug>-r<N>-a<A>.md`.
 - **Claude's decision**: `accept`, `accept (plan-only)`, `rebut`, or `defer`, then ` — `
-  and a one-line reason.
+  and a one-line reason. After an escalation, the user's answer replaces it:
+  `human-decided: fix`, `human-decided: accept risk`, or `human-decided: drop`, then
+  ` — ` and the reason. `ledger.py set` refuses to replace a user's answer with anything
+  but another one.
 - **Status**: from the closure table below.
 - **Shift**: `none`, `minor (A<n>)`, or `load-bearing (A<n>)`, plus `drift` when it
   applies, and which agent flagged it: reviewer, Claude, or both. Where the two agents
@@ -45,16 +49,20 @@ One line under the heading:
 
 Each outcome has one owner who closes it. Claude cannot close a 🔴 or 🟡 on its own.
 
-| Claude's decision             | Closed when                              | Status                                                                       |
-| ----------------------------- | ---------------------------------------- | ---------------------------------------------------------------------------- |
-| accept                        | the reviewer reports `verified-fixed`    | `resolved`                                                                   |
-| rebut                         | the reviewer reports `rebuttal-accepted` | `rebuttal-accepted`                                                          |
-| defer, on a 🟡                | the reviewer reports `deferral-accepted` | `deferred`                                                                   |
-| defer, on a 🔵                | at once, with no reviewer step           | `deferred`                                                                   |
-| any, then disputed or a shift | the user answers the escalation          | `human-decided: fix`, `human-decided: accept risk`, or `human-decided: drop` |
+| Decision                                              | Closed when                                        | Status                                                |
+| ----------------------------------------------------- | -------------------------------------------------- | ----------------------------------------------------- |
+| accept                                                | the reviewer reports `verified-fixed`              | `resolved`                                            |
+| rebut                                                 | the reviewer reports `rebuttal-accepted`           | `rebuttal-accepted`                                   |
+| defer, on a 🟡                                        | the reviewer reports `deferral-accepted`           | `deferred`                                            |
+| defer, on a 🔵                                        | at once, when the author records it                | `deferred`                                            |
+| `human-decided: fix`                                  | the reviewer reports `verified-fixed`              | `resolved`                                            |
+| `human-decided: accept risk` or `human-decided: drop` | at once, when the author records the user's answer | `human-decided: accept risk` or `human-decided: drop` |
 
-The user's dispositions: `fix` acts on the finding, `accept risk` keeps the plan and
-records the risk, and `drop` rules the finding out.
+Every new finding starts `open` with an empty decision, Lows included. A disputed item or
+a shift goes to the user, and the user's answer becomes the decision. The user's
+dispositions: `fix` acts on the finding, `accept risk` keeps the plan and records the
+risk, and `drop` rules the finding out. `set` records a user's `fix` as `open`, so the
+reviewer verifies it next round, at any severity.
 
 Statuses on the way: `open` (awaiting a fix or a reply), `disputed` (the reviewer
 disagreed after a rebuttal), `escalated` (put to the user, no answer yet).

@@ -27,6 +27,10 @@ glossary you used.
 
 ## Collect terms
 
+The arguments come from the invocation. Where a harness leaves the placeholder
+unfilled, still starting with a dollar sign, as Codex does, take them from the message
+that invoked this skill.
+
 The range is `$ARGUMENTS` as the base, else the merge-base with the default branch, plus
 uncommitted work. Read every term the range introduces or renames, across:
 
