@@ -9,10 +9,10 @@ Plan: import-benefits · Round: 2 · Input: sha256:def · Anchor: v1 · Coverage
 
 **Findings**
 
-- 🔴 **High** · R2-F1 · fix-caused · Shift: load-bearing (A2) drift · Depends on: L-01 · §Staging — The staging table changes `benefit`. A2 rules that out.
+- 🔴 **High** · R2-F1 · fix-caused · Shift: direction (A2) drift · Depends on: L-01 · §Staging — The staging table changes `benefit`. A2 rules that out.
 
 - 🟡 **Medium** · R2-F2 · new-surface · Shift: none · Depends on: R2-F1 · §Staging — Staging rows never expire.
 
 - 🟡 **Medium** · R2-F2 · new-surface · Shift: none · Depends on: — · §Staging — A repeated key.
 
-**Counts**: 🔴 1 · 🟡 1 · 🔵 0 · Shifts: 1 load-bearing, 0 minor
+**Counts**: 🔴 1 · 🟡 1 · 🔵 0 · Shifts: 1 direction, 0 minor, 0 wording

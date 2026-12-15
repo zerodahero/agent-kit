@@ -254,10 +254,13 @@ def apply(path, report, session):
 
     needs = []
     shifts = []
+    wording = []
     for f in findings:
         shift = f["shift"] if f["shift"] == "none" else f"{f['shift']}, reviewer"
-        if f["shift"].startswith("load-bearing"):
+        if f["shift"].startswith("direction"):
             shifts.append(f"{keymap.get(f['key'], f['key'])}: {f['shift']}")
+        elif f["shift"].startswith("wording"):
+            wording.append(f"{keymap.get(f['key'], f['key'])}: {f['shift']}")
         if f["key"] in keymap:
             lid = keymap[f["key"]]
             raised = f"{rnd} · {f['key']}" + (f" · {f['tag']}" if f["tag"] else "")
@@ -326,7 +329,8 @@ def apply(path, report, session):
     print(f"round {rnd} merged: {len(findings)} findings, {len(dispositions)} dispositions")
     print("key map: " + (", ".join(f"{k} → {v}" for k, v in keymap.items()) or "none"))
     print(f"new 🔴/🟡: {len(blocking)}, fix-caused: {fix_caused}")
-    print("load-bearing shifts: " + ("; ".join(shifts) or "none"))
+    print("direction shifts: " + ("; ".join(shifts) or "none"))
+    print("wording shifts (rewrite the anchor item): " + ("; ".join(wording) or "none"))
     print("disputed: " + (", ".join(r[0] for r in plan.rows if r[5] == "disputed") or "none"))
     print(f"recommend: {header.get('Recommend', 'continue')}")
     print("repeated keys (first kept): " + (", ".join(repeats) or "none"))

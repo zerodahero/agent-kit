@@ -64,7 +64,8 @@ non-goals. Then ask in one `AskUserQuestion` whether to approve the printed anch
 and its option previews. The question has too little room for the table. Apply the
 user's edits, print the revised anchor, and ask again. This step is done when the user
 approves. Write the anchor to the top of the plan file, under the title. From here on,
-the anchor changes only by the user's hand.
+only the user changes what the anchor decides. You may rewrite an item's wording, by the
+wording-version rules in [ANCHOR-FORMAT.md](ANCHOR-FORMAT.md).
 
 ## 3. Write the plan
 
@@ -156,7 +157,7 @@ ${CLAUDE_SKILL_DIR}/ledger.py apply <plan path> <report path> <session>
 
 It gives each new key the next ledger ID, applies the reviewer's dispositions by the
 closure table in [LEDGER-FORMAT.md](LEDGER-FORMAT.md), reopens regressions, and adds the
-signals row. It prints the key map, the load-bearing shifts, the disputed items, the
+signals row. It prints the key map, the direction and wording shifts, the disputed items, the
 reviewer's `Recommend`, the user's fixes not yet verified, and the IDs that need your
 decision. Keep the key map for the next round.
 
@@ -177,13 +178,17 @@ decision. Keep the key map for the next round.
    `set` also takes `<ID> | status | <status>`, `<ID> | shift | <shift>`, and
    `header | Status | <status>`.
 
-2. Check each finding's direction yourself. Where acting on it would pull the plan away
-   from an anchor item, record the shift as yours. Where you and the reviewer read the
-   shift differently, record both readings.
+2. Check each finding's shift yourself, by the scale in
+   [PLAN-REVIEW-METHOD.md](PLAN-REVIEW-METHOD.md) §5. The test is whether acting on the
+   finding changes what an anchor item decides. Where your reading differs from the
+   reviewer's, record both. The difference reaches the user only when either reading is
+   `direction`; otherwise yours stands.
 
-3. Where any finding carries a load-bearing shift, by either reading, stop here and go
-   to step 6. The plan stays as it is until the user answers, so nothing touches a
-   locked decision first.
+3. Where any finding carries a direction shift, by either reading, stop here and go to
+   step 6. The plan stays as it is until the user answers, so nothing touches a decision
+   the user owns first. A `minor` shift is yours to decide like any finding. A `wording`
+   shift you accept is a wording version of the anchor: write it in step 4, and name it
+   in the next round's instructions.
 
 4. Revise the plan for every accepted item. Cite an item that needs code as `(L-xx)` on
    the plan step that implements it. Mark one fixed in the plan text alone as
@@ -200,7 +205,7 @@ Take the first row that matches:
 
 | State                                                                                                        | Next                                                                                                                                                                                                                                                                                              |
 | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A load-bearing shift, from either agent                                                                      | **Halt.** Set the ledger status to `halted` and escalate it now (step 7). The rest of the review waits on the answer.                                                                                                                                                                             |
+| A direction shift, from either agent                                                                         | **Halt.** Set the ledger status to `halted` and escalate it now (step 7). The rest of the review waits on the answer.                                                                                                                                                                             |
 | An item rebutted twice (**ping-pong**)                                                                       | Escalate it now.                                                                                                                                                                                                                                                                                  |
 | An item the reviewer marked `disputed`                                                                       | Escalate it now.                                                                                                                                                                                                                                                                                  |
 | Half or more of this round's new 🔴/🟡 are `fix-caused`, and at least 2                                      | Escalate them now. Your fixes are creating problems. `new-surface` findings never count here: new design draws new findings.                                                                                                                                                                      |
