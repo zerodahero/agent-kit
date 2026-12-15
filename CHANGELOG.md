@@ -3,6 +3,12 @@
 Every release ships the `zerodahero-skills` and `zerodahero-plan-capture` plugins and the
 `opencode-zerodahero` npm package at one version.
 
+## [0.8.0] - 2026-12-15
+
+### Added
+
+- Add review "must fix" category (#11)
+
 ## [0.7.3] - 2026-12-07
 
 ### Fixed
