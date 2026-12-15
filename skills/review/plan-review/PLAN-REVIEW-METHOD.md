@@ -20,7 +20,8 @@ Each round's message names:
 The **anchor** is the locked block at the top of the plan, with a version (`Anchor v1`).
 It records what the user and the author agreed before the plan existed: purpose, a
 **risk** line, items marked **load-bearing** or not, and non-goals. ANCHOR-FORMAT.md,
-attached in round 1, defines it. The user alone edits it. When the message
+attached in round 1, defines it. The user alone decides what it holds; the author may
+rewrite an item's wording as a new version, keeping what it decides. When the message
 names a new anchor version, that version supersedes every earlier one, including the one
 in your history. Measure against the current version.
 
@@ -130,18 +131,30 @@ only with new evidence: a regression, or a fact the earlier exchange did not hav
 ## 5. Shift
 
 Every finding carries a **shift**, measured against one anchor item by its ID, never
-against the author's position:
+against the author's position. The test is what the item **decides**: the choice it
+records, not the words it records it in.
 
 - `none`: acting on the finding keeps the plan inside the anchor.
-- `minor (A4)`: acting on it leans away from a non-load-bearing item, or nudges a
-  load-bearing one without changing what it decides.
-- `load-bearing (A2)`: acting on it changes what a load-bearing item decides:
-  architecture, data model, an external contract, a scope boundary.
+- `wording (A3)`: the item's text is ambiguous, mislabelled, or badly split, and a
+  rewrite keeps what it decides. The author rewrites it as a new anchor version.
+- `minor (A4)`: acting on it leans on an item without changing what it decides. The
+  author settles it.
+- `direction (A2)`: acting on it changes what an item decides, load-bearing or not: it
+  reverses the choice, drops it, or swaps it for another. Only the user decides these.
 
 Add `drift` when the plan text itself has moved away from the item, rather than your
-finding asking it to: `load-bearing (A2) drift`.
+finding asking it to: `direction (A2) drift`.
 
-A load-bearing shift stops the loop and goes to the user. Report it once, clearly, and
+Grade the anchor's text only where it misleads. Where two fair readings of an item lead
+the plan to different decisions, the finding is `direction`. Where they lead to the same
+decision, it is `wording`, at 🔵 Low. The anchor's table shape and formatting are the
+author's concern, not a finding.
+
+When a new version's changelog says `wording only`, check that each rewritten item
+decides what it decided before. A rewrite that changes the decision is a `direction`
+finding with `drift`.
+
+A direction shift stops the loop and goes to the user. Report it once, clearly, and
 leave the rest of the round's findings in the report too.
 
 ## 6. Severity
@@ -204,7 +217,7 @@ code by path and snippet, with no line number.
 Every finding is its own `-` bullet: one line, then its snippets indented under it:
 
 ````text
-- 🔴 **High** · R2-F1 · fix-caused · Shift: load-bearing (A2) drift · Depends on: L-04 · §Backfill — the backfill now writes `benefit` directly, which A2 rules out
+- 🔴 **High** · R2-F1 · fix-caused · Shift: direction (A2) drift · Depends on: L-04 · §Backfill — the backfill now writes `benefit` directly, which A2 rules out
 
   ```markdown
   3. Backfill: update `benefit.status` in place for every imported row.
@@ -231,7 +244,7 @@ The fields, in order:
 
 Put a blank line after every finding.
 
-**Counts**: `🔴 1 · 🟡 3 · 🔵 2 · Shifts: 1 load-bearing, 0 minor`.
+**Counts**: `🔴 1 · 🟡 3 · 🔵 2 · Shifts: 1 direction, 0 minor, 0 wording`.
 
 Report as many findings as you find. Where the plan is clean, one sentence says so.
 

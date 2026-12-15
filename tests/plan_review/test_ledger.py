@@ -148,12 +148,13 @@ def test_apply_translates_depends_and_reports_shifts_and_repeats(plan):
 
     table, signals, _ = rows(plan)
     assert table["L-03"][2] == "2 · R2-F1 · fix-caused"
-    assert table["L-03"][6] == "load-bearing (A2) drift, reviewer"
+    assert table["L-03"][6] == "direction (A2) drift, reviewer"
     assert table["L-03"][7] == "L-01"
     assert table["L-04"][7] == "L-03", "a key from the same report maps to its new ID"
     assert "L-05" not in table, "a repeated key is dropped"
     assert "repeated keys (first kept): R2-F2" in out
-    assert "load-bearing shifts: L-03: load-bearing (A2) drift" in out
+    assert "direction shifts: L-03: direction (A2) drift" in out
+    assert "wording shifts (rewrite the anchor item): none" in out
     assert signals[1] == ["2", "2", "50%", "50%", "0%", "—", "§Staging (2)"]
 
 
@@ -310,7 +311,7 @@ def test_parse_report_reads_fields():
     assert first["sev"] == "🔴"
     assert first["key"] == "R2-F1"
     assert first["tag"] == "fix-caused"
-    assert first["shift"] == "load-bearing (A2) drift"
+    assert first["shift"] == "direction (A2) drift"
     assert first["depends"] == "L-01"
     assert first["section"] == "§Staging"
     assert first["finding"] == "§Staging — The staging table changes `benefit`."

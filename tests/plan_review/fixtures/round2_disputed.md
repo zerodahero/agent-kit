@@ -11,4 +11,4 @@ Plan: import-benefits · Round: 2 · Input: sha256:def · Anchor: v1 · Coverage
 
 None.
 
-**Counts**: 🔴 0 · 🟡 0 · 🔵 0 · Shifts: 0 load-bearing, 0 minor
+**Counts**: 🔴 0 · 🟡 0 · 🔵 0 · Shifts: 0 direction, 0 minor, 0 wording

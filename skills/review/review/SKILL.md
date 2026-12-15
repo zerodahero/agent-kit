@@ -1,6 +1,6 @@
 ---
 name: review
-description: Review this branch with the code-reviewer agent, optionally alongside an opencode second review, or triage a second review of it, and sort the findings
+description: Review this branch with the code-reviewer agent, optionally alongside an opencode second review, or triage a second review of it, sort the findings, and fix the must-fix ones
 argument-hint: "[full | second [provider/model]] [git ref | plan path | plan number]"
 disable-model-invocation: true
 ---
@@ -143,28 +143,41 @@ than its line number, since the lines may have moved.
 
 Sort every finding into exactly one bucket.
 
-| Bucket           | Means                                                                       |
-| ---------------- | --------------------------------------------------------------------------- |
-| **Should fix**   | In scope for the work, or adjacent to what this branch changed              |
-| **Could fix**    | Just outside the scope, noticed because of the changes or the changed files |
-| **Out of scope** | Genuinely separate work — a follow-up ticket or its own initiative          |
-| **Skip**         | Not valid — a false positive, a misread, or a rule that does not apply here |
+| Bucket           | Means                                                                       | Then                        |
+| ---------------- | --------------------------------------------------------------------------- | --------------------------- |
+| **Must fix**     | In scope, and a rule fixes the correction (below)                           | You fix it now, unasked     |
+| **Should fix**   | In scope, but the fix is a judgment call                                    | The user approves your fix  |
+| **Could fix**    | Just outside the scope, noticed because of the changes or the changed files | The user decides            |
+| **Out of scope** | Genuinely separate work — a follow-up ticket or its own initiative          | Offered as a follow-up      |
+| **Skip**         | Not valid — a false positive, a misread, or a rule that does not apply here | Listed only                 |
 
 The reviewers tag each finding with its proximity to the diff. Map it, then adjust:
 
 ```text
-changed-line  → Should fix
+changed-line  → Must fix or Should fix
 changed-file  → Could fix
 elsewhere     → Out of scope
 ```
 
+**Must fix or Should fix.** A `changed-line` finding is **Must fix** only when all three
+hold:
+
+- a concrete rule, test, or established invariant fixes the correction at every site the
+  finding names — name it in the finding's prose;
+- the fix stays inside what the branch is for;
+- the fix changes no behaviour the user or the plan specified.
+
+Everything else is **Should fix**, with a one-line proposed fix. A cross-file
+consequence, such as a missing migration, is Should fix unless the repo's rules fix its
+shape. Doubt means Should fix, after a bucket move too: Must fix edits code unasked.
+
 You have context the reviewers lack: what this branch is for, what the user verified by
 hand, which files they are still working in, what they said earlier in the session.
-Move a finding between the first three buckets on that basis and say why in a clause.
+Move a finding between the first four buckets on that basis and say why in a clause.
 Within a bucket, `both` findings sort first.
 
 A second reviewer had none of this session's context. Check each of its findings against
-the code before you bucket it.
+the code before you bucket it, and before it can land in Must fix.
 
 A finding that bundles valid and wrong claims keeps its valid part in a bucket and
 records the wrong part, as TRIAGE-FORMAT.md shows. Where you judge a finding's impact
@@ -173,12 +186,30 @@ differently from its reviewer, change its severity and give the reason.
 **The Skip guard.** Move a finding to **Skip** only because it is *wrong*. A coding
 standards, comment, or repo hygiene finding on `changed-line` or `changed-file` never
 lands in Skip — not because the file is being rewritten anyway, not because it is minor,
-not because it is Low. Those belong in **Should fix** or **Could fix**.
+not because it is Low. Those belong in **Must fix**, **Should fix**, or **Could fix**.
+
+## Fix the Must fix findings
+
+In every mode, before you render, fix the Must fix findings as one **fix batch**, by
+[FIX-BATCH.md](FIX-BATCH.md). It ends with each Must fix finding's outcome line for the
+triage. With no Must fix findings, skip this section.
+
+The `Merged:` line keeps the reviewed SHA, never the fix commit, so a later Second only
+run still matches each second review.
 
 ## Output
 
 Read [TRIAGE-FORMAT.md](TRIAGE-FORMAT.md) before you render. It sets the verdict line,
-the finding shape, the IDs, and the snippet rules.
+the finding shape, the IDs, and the location rules.
+
+## Act on the user's decisions
+
+The user answers Should fix and Could fix in chat, in free text: `S1 yes`, `fix all C*`,
+`C2 skip`, `C3 — what about x?`. Each answer is a new fix batch, by
+[FIX-BATCH.md](FIX-BATCH.md), holding only the IDs the user approved for fixing. An ID
+the user skipped, declined, or asked about stays untouched, and a question gets an
+answer. A batch never retries a Must fix finding. Report each ID's outcome line, and the
+commit, in a short reply.
 
 ## Out of scope follow-up
 

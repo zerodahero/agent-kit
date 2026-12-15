@@ -1,5 +1,5 @@
 interface:
   display_name: "Review"
-  short_description: "Review a branch, merge second reviews, triage"
+  short_description: "Review a branch, triage, fix the must-fix findings"
 policy:
   allow_implicit_invocation: false

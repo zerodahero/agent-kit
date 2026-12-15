@@ -2,7 +2,9 @@
 # Every shipped skill is in the plugin's skills list, every list entry is a skill, and
 # every skill directory, drafts included, has agents/openai.yaml with a display name and
 # a short description under 60 characters. A skill with disable-model-invocation: true
-# also turns off implicit invocation there. Reports every failure, then exits 1.
+# also turns off implicit invocation there. README.md's ## Index has a row for every
+# plugin, skill, agent, output style, opencode agent, and the npm package. Reports every
+# failure, then exits 1.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -77,5 +79,27 @@ while IFS= read -r skill_md; do
     fail "$skill_md sets disable-model-invocation: true, but $yaml does not turn off implicit invocation. Add a top-level policy: block with the line '  allow_implicit_invocation: false'."
   fi
 done < <(find skills -name SKILL.md | sort)
+
+# The first cell of every table row under README.md's ## Index, up to the next ## heading.
+index_names=$(awk '
+  /^## / { in_index = ($0 == "## Index"); next }
+  in_index && /^\|/ { split($0, cell, "|"); print cell[2] }
+' README.md)
+
+# Every name the index must hold, as "<name> <source path>" lines.
+required=$(
+  node -p "require('./.claude-plugin/marketplace.json').plugins.map(p => p.name + ' .claude-plugin/marketplace.json').join('\n')"
+  while IFS= read -r entry; do echo "${entry##*/} $manifest"; done <<<"$listed"
+  for file in agents/*.md output-styles/*.md opencode/agents/*.md; do
+    name=${file##*/}
+    echo "${name%.md} $file"
+  done
+  echo "$(node -p "require('./package.json').name") package.json"
+)
+
+while read -r name source; do
+  grep -qF "\`$name\`" <<<"$index_names" \
+    || fail "README.md ## Index has no row for $name ($source). Add one."
+done <<<"$required"
 
 exit "$failed"

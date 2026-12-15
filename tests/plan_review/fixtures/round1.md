@@ -18,4 +18,4 @@ Plan: import-benefits · Round: 1 · Input: sha256:abc · Anchor: v1 · Coverage
 
 - 🔵 **Low** · R1-F2 · Shift: none · Depends on: — · §Steps — Step names use a | pipe. Cosmetic only.
 
-**Counts**: 🔴 1 · 🟡 0 · 🔵 1 · Shifts: 0 load-bearing, 0 minor
+**Counts**: 🔴 1 · 🟡 0 · 🔵 1 · Shifts: 0 direction, 0 minor, 0 wording

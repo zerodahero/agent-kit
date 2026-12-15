@@ -15,7 +15,9 @@ repo an opencode v2 plugin, published to npm as `opencode-zerodahero`.
   `short_description` under 60 characters. Codex and skills.sh read it.
 - A skill with `disable-model-invocation: true` also sets
   `policy.allow_implicit_invocation: false` in its `openai.yaml`. Codex reads only that.
-- `scripts/check-skills.sh` checks the `skills` list and every `openai.yaml`.
+- `scripts/check-skills.sh` checks the `skills` list, every `openai.yaml`, and the README's
+  `## Index`: every plugin, skill, agent, output style, opencode agent, and the npm
+  package needs a row there.
 - `evals/` holds skill-triggering evals. `mise run eval` runs them locally, calls the
   model, and costs about $1. CI does not run them. Add a case when a skill's
   `description` or `disable-model-invocation` changes.

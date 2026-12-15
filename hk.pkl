@@ -64,7 +64,17 @@ local linters = new Mapping<String, Step> {
     check = "uv run --frozen pytest -q"
   }
   ["skills-manifest"] {
-    glob = List("skills/**", ".claude-plugin/plugin.json")
+    glob =
+      List(
+        "skills/**",
+        ".claude-plugin/plugin.json",
+        ".claude-plugin/marketplace.json",
+        "README.md",
+        "agents/**",
+        "output-styles/**",
+        "opencode/agents/**",
+        "package.json",
+      )
     check = "scripts/check-skills.sh"
   }
   ["opencode-agents"] {

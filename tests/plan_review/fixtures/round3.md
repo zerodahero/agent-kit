@@ -6,4 +6,4 @@ Plan: import-benefits · Round: 3 · Input: sha256:123 · Anchor: v1 · Coverage
 
 - 🔴 **High** · L-01 · regression · Shift: none · Depends on: — · §Backfill — The rollback is gone again.
 
-**Counts**: 🔴 1 · 🟡 0 · 🔵 0 · Shifts: 0 load-bearing, 0 minor
+**Counts**: 🔴 1 · 🟡 0 · 🔵 0 · Shifts: 0 direction, 0 minor, 0 wording
