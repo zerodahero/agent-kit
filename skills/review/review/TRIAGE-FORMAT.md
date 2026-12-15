@@ -1,34 +1,29 @@
 # Triage format
 
 ````markdown
-**3 should fix, 2 could fix, 1 out of scope, 2 skipped.** 🔴 1 · 🟡 3 · 🔵 2
+**2 must fix (committed 3f9c2ab), 1 should fix, 2 could fix, 1 out of scope, 2 skipped.** 🔴 1 · 🟡 3 · 🔵 2
 
 Range: `main...HEAD` · Plan: `.claude/plan/004.md` · Overlay: `docs/agents/code-review.md` · Second reviews: opencode-gpt-5 (current), codex-o4 (stale) · Full report: `.claude/plan/review-zat-hire-form.md`
 
 Cross-file checks: e2e locators clean, migrations present, docs anchors clean.
 
-## Should fix (3) — 🔴 1 · 🟡 1 · 🔵 1
+## Must fix (2) — 🔴 1 · 🔵 1
 
-**S1** · 🔴 **High** · both · `src/hire/hire.controller.ts`
+**M1** · 🔴 **High** · both · `src/hire/hire.controller.ts`
 
-`@Roles()` with no `RolesGuard` — the endpoint fails open.
+`@Roles()` with no `RolesGuard` — the endpoint fails open. The overlay's Authorization
+lens fixes the correction: add `@UseGuards(RolesGuard)`.
 
 ```ts
 @Roles('hiringManager')
 @Post('postings')
 ```
 
-**S2** · 🟡 **Medium** · primary · `src/hire/salary.ts`
+Fixed in 3f9c2ab.
 
-New behaviour with no test — nothing covers the dollars-to-cents conversion.
+**M2** · 🔵 **Low** · primary · `src/hire/Form.tsx`, `src/hire/SalaryField.tsx`
 
-```ts
-export function toCents(dollars: number): number {
-```
-
-**S3** · 🔵 **Low** · primary · `src/hire/Form.tsx`, `src/hire/SalaryField.tsx`
-
-Explanatory comments. CLAUDE.md "Do not comment the code".
+Explanatory comments. CLAUDE.md "Do not comment the code" fixes the correction: delete them.
 
 `src/hire/Form.tsx`
 
@@ -41,6 +36,20 @@ Explanatory comments. CLAUDE.md "Do not comment the code".
 ```tsx
 // the API wants cents, not dollars
 ```
+
+Fixed in 3f9c2ab.
+
+## Should fix (1) — 🟡 1
+
+**S1** · 🟡 **Medium** · primary · `src/hire/salary.ts`
+
+New behaviour with no test — nothing covers the dollars-to-cents conversion.
+
+```ts
+export function toCents(dollars: number): number {
+```
+
+Proposed fix: add `salary.spec.ts` covering whole, fractional, and negative amounts.
 
 ## Could fix (2) — 🟡 1 · 🔵 1
 
@@ -77,13 +86,15 @@ worker = Worker(client, task_queue=TASK_QUEUE, workflows=WORKFLOWS, activities=A
 - **X1** · opencode-gpt-5 · `src/workflows/ingest.py` — flagged `datetime.now()` as non-deterministic; it sits in the `fetch_postings` activity, not `run()`.
 - **X2** · primary · `src/hire/Form.tsx` — claimed no test; covered by the `"submits salary"` test in `Form.spec.tsx`.
 
-**Next:** fix S1 first — the missing `RolesGuard` is a live authorization hole.
+**Next:** approve S1's proposed fix — nothing else covers the conversion the form submits.
 ````
 
 Rules for that shape:
 
 - **Counts lead.** The verdict line carries the bucket counts and the severity totals,
-  so the reader knows the shape before reading.
+  so the reader knows the shape before reading. Must fix carries its commit in
+  parentheses, `(committed <short sha>)`, or why it has none, `(not committed: checks
+  failed)`. Omit the Must fix count when the bucket is empty.
 - **The range line** names the range, the plan, the overlay, and the full report path,
   writing `none` for a missing plan or overlay. It names the second reviews only when any
   merged, each marked `current` or `stale`, or `this run` for the one **Full with second**
@@ -93,8 +104,8 @@ Rules for that shape:
 - **In Second only, the source tag** is the reviewer's name, or `both` when the earlier
   review raised the same finding and it still stands.
 - **Every finding carries an ID**: its bucket letter, then its position in that bucket.
-  **S** should fix, **C** could fix, **O** out of scope, **X** skip — the third Should
-  fix finding is **S3**. Numbering restarts per bucket, and a rolled-up finding takes one
+  **M** must fix, **S** should fix, **C** could fix, **O** out of scope, **X** skip — the
+  third Should fix finding is **S3**. Numbering restarts per bucket, and a rolled-up finding takes one
   ID. Name findings by ID in the Next line and the follow-up.
 - **Every finding carries its source** after the severity: `both`, `primary`, or the
   second reviewer's name, with its stale note when it has one.
@@ -104,6 +115,12 @@ Rules for that shape:
   drops their indentation, which runs a snippet into the next finding; flush-left blocks
   keep their spacing. Skip findings are the exception: one-line `-` items on consecutive
   lines.
+- **A Must fix finding** adds an outcome line after its snippet, from
+  [FIX-BATCH.md](FIX-BATCH.md): `Fixed in <short sha>.`, `Not committed: <reason>.`, or
+  `Not fixed: <reason>.` Its snippet is the code before the fix, and its prose names the
+  rule, test, or invariant that fixed the correction.
+- **A Should fix finding** adds `Proposed fix: <one line>` after its snippet: the fix you
+  make when the user approves it.
 - **A snippet** is the 1–3 lines a finding is about, copied verbatim into a fenced block
   with a language tag, trimmed with `…`. Locate code by path and snippet; a path carries no
   line number. A finding about something missing quotes the changed lines that need it; a
@@ -120,11 +137,12 @@ Rules for that shape:
   wrong>`.
 - **The index.** When more than 8 findings sit outside Skip, put an index between the
   cross-file checks line and the first bucket: one `-` line per finding, in bucket
-  order, on consecutive lines, as `- **S1** · 🔴 · both · <the finding's first sentence>`.
+  order, on consecutive lines, as `- **M1** · 🔴 · both · <the finding's first sentence>`.
   Skip stays out of the index.
 - **Skip is one line each**, reason in a clause, under a heading carrying the count.
   Skip takes no severity dots — an invalid finding has no meaningful severity — and no
   snippet; its reason names code by symbol or test name.
 - **Omit an empty bucket entirely.** Never print a "none" line.
 - **No emoji beyond the three severity dots.** Nothing decorative, no section icons.
-- **One recommended next step**, not a menu. Recommend, do not hedge.
+- **One recommended next step**, not a menu, naming a Should fix or Could fix ID for the
+  user to decide, or a failed Must fix to look at. Recommend, do not hedge.
