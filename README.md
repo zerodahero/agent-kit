@@ -183,8 +183,9 @@ The two-session flow above still works.
 drafts a locked **anchor** of what scoping agreed, and you approve it. Claude then writes
 the plan, and an opencode `plan-reviewer` agent reviews it in one persistent session over
 several rounds. Claude records each finding in a review ledger at the end of the plan and
-decides to accept, rebut, or defer it. Disputes and shifts away from the anchor come to
-you as questions. The plan reaches Plannotator with its revision notes and
+decides to accept, rebut, or defer it. Disputes, and findings that would change what an
+anchor item decides, come to you as questions. Claude fixes the anchor's wording itself,
+as a new version the reviewer checks. The plan reaches Plannotator with its revision notes and
 ledger already in place.
 
 Claude offers it when a plan settles architecture, a data model, an external contract, or
