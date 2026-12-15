@@ -61,11 +61,11 @@ repo an opencode v2 plugin, published to npm as `opencode-zerodahero`.
 - Both plugins and the npm package release together at one version.
   `scripts/check-versions.sh` fails when `package.json`, `.claude-plugin/plugin.json`,
   or `plugins/plan-capture/.claude-plugin/plugin.json` differ.
-- To release, run `mise run release:prepare <version>`. It sets every manifest and
-  prepends a git-cliff entry to `CHANGELOG.md`. Edit the entry, and merge it in a PR
-  titled `chore(release): <version>`. Then run `mise run release <version>` on an
-  up-to-date `main`. It refuses a version that is already tagged, already on npm, or
-  missing from `CHANGELOG.md`, then pushes the tag `v<version>`. Tags before 0.7.0 are
+- To release, run `mise run release <version>` on a clean, up-to-date `main`. It refuses
+  a version that is already tagged or already on npm, and a release with no commits
+  since the last tag. It sets every manifest, prepends the git-cliff entry to
+  `CHANGELOG.md`, commits `chore(release): <version>` on `main`, and tags `v<version>`.
+  It pushes `main` and the tag only after you confirm. Tags before 0.7.0 are
   `zerodahero-skills--v<version>`.
 - Installed users get no update until the version changes.
 - The tag triggers `release.yml`. It publishes the opencode plugin to npm through npm

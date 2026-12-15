@@ -1,4 +1,4 @@
-# git-cliff config. `mise run release:prepare <version>` prepends each new entry to
+# git-cliff config. `mise run release <version>` prepends each new entry to
 # CHANGELOG.md, so the hand-written entries for 0.1.0–0.6.0 stay as they are.
 
 [changelog]

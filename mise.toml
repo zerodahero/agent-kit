@@ -28,12 +28,9 @@ run = [
 description = "Run the skill-triggering evals against this checkout (calls the model)"
 run = "claude plugin eval . --tag triggering --ablation none --max-cost-usd 5 --no-publish"
 
-[tasks."release:prepare"]
-description = "Set every manifest to a new version and prepend its changelog entry"
-usage = 'arg "<version>" help="The version to release, such as 0.7.0"'
-run = 'scripts/prepare-release.sh "${usage_version}"'
-
 [tasks.release]
-description = "Tag and push a release of both plugins and the opencode package"
-usage = 'arg "<version>" help="The version to release, such as 0.7.0"'
+description = "Bump the version, write the changelog, commit and tag a release, then push on confirm"
+usage = 'arg "<version>" help="The version to release, such as 0.8.0"'
+# raw: the push confirmation reads from the terminal.
+raw = true
 run = 'scripts/release.sh "${usage_version}"'
