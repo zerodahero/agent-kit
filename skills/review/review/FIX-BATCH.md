@@ -76,7 +76,7 @@ with `git restore --staged <paths>`, leaving the rest of the index as it was.
 
 ## Outcome lines
 
-Each finding in the batch ends with one line, after its snippet in the triage:
+Each finding in the batch ends with one line, after its prose in the triage:
 
 - `Fixed in <short sha>.`
 - `Not committed: <reason>.` — the fix is in the working tree. The reason names the

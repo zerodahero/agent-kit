@@ -200,7 +200,7 @@ run still matches each second review.
 ## Output
 
 Read [TRIAGE-FORMAT.md](TRIAGE-FORMAT.md) before you render. It sets the verdict line,
-the finding shape, the IDs, and the snippet rules.
+the finding shape, the IDs, and the location rules.
 
 ## Act on the user's decisions
 
