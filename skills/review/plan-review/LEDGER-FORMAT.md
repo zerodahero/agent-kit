@@ -115,7 +115,8 @@ with `AskUserQuestion` and records the answers here.
 #### Round 1
 
 ❓ **Q1** - **Stage imports in a new table (L-02)**: The reviewer reads the staging table
-as a change to the data model A2 locks. Claude reads A2 as locking `benefit` alone.
+as a change to the data model A2 (`benefit` schema unchanged) locks. Claude reads A2 as
+locking `benefit` alone.
 
 ➡️ Keep the staging table. It is new, and `benefit` is untouched.
 
@@ -126,4 +127,5 @@ Answer: yes — human-decided: drop
 
 Claude's position is the ➡️ recommendation, worded so that "yes" accepts it. The
 reviewer's position is the alternative. The answer line records the user's disposition
-once given.
+once given. The `AskUserQuestion` text glosses every ID it cites the same way, since the
+dialog hides this section.

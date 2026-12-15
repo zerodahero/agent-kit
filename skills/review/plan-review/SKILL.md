@@ -24,6 +24,11 @@ work: `run-round.sh` runs each round, and `ledger.py` maintains the ledger.
 the sandbox, and the plan file sits outside it too. `run-round.sh` checks this first and
 exits 2 at once with that message.
 
+**Questions.** The `AskUserQuestion` dialog covers the chat, so each question carries its
+own meaning. Gloss every ID it cites in a clause: a ledger ID with its finding,
+`L-07 (the backfill has no rollback)`, and an anchor ID with its item,
+`A2 (benefit schema unchanged)`.
+
 ## 1. Start
 
 The loop runs in plan mode, after scoping and before the plan goes to the user. Outside
@@ -31,8 +36,8 @@ plan mode, say so and stop.
 
 When the user typed `/plan-review`, start. When you reached this skill on your own, check
 the scoped work for a **load-bearing** decision: architecture, a data model, an external
-contract, or a scope boundary. With one, offer the review in one `AskUserQuestion` and
-start on a yes. With none, write the plan without the loop and say nothing about it.
+contract, or a scope boundary. With one, offer the review in one `AskUserQuestion`, by
+**Questions** above, and start on a yes. With none, write the plan without the loop and say nothing about it.
 
 The plan may already be open in Plannotator: `ExitPlanMode` ran before the user asked
 for review. The user may be annotating that version. Ask whether they have notes on it
@@ -193,16 +198,16 @@ decision. Keep the key map for the next round.
 
 Take the first row that matches:
 
-| State                                                                                                        | Next                                                                                                                                                                                                                                                                      |
-| ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A load-bearing shift, from either agent                                                                      | **Halt.** Set the ledger status to `halted` and escalate it now (step 7). The rest of the review waits on the answer.                                                                                                                                                     |
-| An item rebutted twice (**ping-pong**)                                                                       | Escalate it now.                                                                                                                                                                                                                                                          |
-| An item the reviewer marked `disputed`                                                                       | Escalate it now.                                                                                                                                                                                                                                                          |
-| Half or more of this round's new 🔴/🟡 are `fix-caused`, and at least 2                                      | Escalate them now. Your fixes are creating problems. `new-surface` findings never count here: new design draws new findings.                                                                                                                                              |
-| The reviewer's header says `Recommend: stop`                                                                 | Escalate every open 🔴 and 🟡 and every unverified `human-decided: fix` (step 7), with the reviewer's reason.                                                                                                                                                             |
-| Every 🔴 and 🟡 is closed by the closure table, or `escalated`, and every `human-decided: fix` is `resolved` | Go to step 7 with whatever is escalated, then step 8.                                                                                                                                                                                                                     |
-| `N` is under 5                                                                                               | Run round `N + 1`.                                                                                                                                                                                                                                                        |
-| `N` is 5 or more                                                                                             | Ask the user whether to run another round. Show this round's signals row, the open items, and your recommendation. On a no, escalate every open 🔴 and 🟡 and every unverified `human-decided: fix`, Lows included (step 7), so none reaches the user as silently closed. |
+| State                                                                                                        | Next                                                                                                                                                                                                                                                                                              |
+| ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A load-bearing shift, from either agent                                                                      | **Halt.** Set the ledger status to `halted` and escalate it now (step 7). The rest of the review waits on the answer.                                                                                                                                                                             |
+| An item rebutted twice (**ping-pong**)                                                                       | Escalate it now.                                                                                                                                                                                                                                                                                  |
+| An item the reviewer marked `disputed`                                                                       | Escalate it now.                                                                                                                                                                                                                                                                                  |
+| Half or more of this round's new 🔴/🟡 are `fix-caused`, and at least 2                                      | Escalate them now. Your fixes are creating problems. `new-surface` findings never count here: new design draws new findings.                                                                                                                                                                      |
+| The reviewer's header says `Recommend: stop`                                                                 | Escalate every open 🔴 and 🟡 and every unverified `human-decided: fix` (step 7), with the reviewer's reason.                                                                                                                                                                                     |
+| Every 🔴 and 🟡 is closed by the closure table, or `escalated`, and every `human-decided: fix` is `resolved` | Go to step 7 with whatever is escalated, then step 8.                                                                                                                                                                                                                                             |
+| `N` is under 5                                                                                               | Run round `N + 1`.                                                                                                                                                                                                                                                                                |
+| `N` is 5 or more                                                                                             | Ask the user whether to run another round, by **Questions** above. Show this round's signals row, the open items, and your recommendation. On a no, escalate every open 🔴 and 🟡 and every unverified `human-decided: fix`, Lows included (step 7), so none reaches the user as silently closed. |
 
 An accepted fix closes only when the reviewer verifies it, so the last round of a loop
 is a verification round.
@@ -211,7 +216,8 @@ is a verification round.
 
 Write each escalation into the ledger's `### Escalations`, grouped by `Depends on`, in
 the format LEDGER-FORMAT.md gives. Then ask the user with `AskUserQuestion`, up to 4
-questions per call, one dependency round at a time, with your recommendation first.
+questions per call, one dependency round at a time, with your recommendation first. Each
+question follows **Questions** above.
 
 Record each answer as the item's decision, with a one-line reason, in one `set` call:
 
