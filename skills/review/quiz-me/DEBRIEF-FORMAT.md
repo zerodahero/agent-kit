@@ -10,19 +10,21 @@ Plannotator returns each answer under its question as `Answer:`, `Other:`, free 
 quote, or `Skipped`, plus any `Note:`. Give each question one label. Take the first row
 that matches, top to bottom:
 
-| Returned                                        | Label                                                                                       |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `Answer:` includes "I'm not sure"               | not sure                                                                                    |
-| `Answer:` the key's choice                      | correct                                                                                     |
-| `Answer:` another choice                        | wrong                                                                                       |
-| Multi choice: "None of these" with another pick | wrong                                                                                       |
-| Multi choice: the key's exact set               | correct                                                                                     |
-| Multi choice: a set that overlaps the key's set | partial                                                                                     |
-| Multi choice: a set with no overlap             | wrong                                                                                       |
-| Free text, or `Other:` text on any question     | correct with every required fact, partial with some, wrong with none or a contradicting one |
-| `Skipped`, or no answer for the ID              | skipped                                                                                     |
+| Returned                                           | Label                                                                                       |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `Answer:` includes "I'm not sure"                  | not sure                                                                                    |
+| `Answer:` the key's choice                         | correct                                                                                     |
+| `Answer:` another choice                           | wrong                                                                                       |
+| Multi choice: "None of these" with another pick    | wrong                                                                                       |
+| Multi choice: the key's exact set                  | correct                                                                                     |
+| Multi choice: a set that overlaps the key's set    | partial                                                                                     |
+| Multi choice: a set with no overlap                | wrong                                                                                       |
+| Free text or `Other:` text that states no behavior | skipped                                                                                     |
+| Free text, or `Other:` text on any question        | correct with every required fact, partial with some, wrong with none or a contradicting one |
+| `Skipped`, or no answer for the ID                 | skipped                                                                                     |
 
-A `Note:` never changes the label. A note that shows doubt adds `low confidence` to the
+Text that states no behavior, such as a joke or "no idea", grades as skipped: it states
+no expectation to check. A `Note:` never changes the label. A note that shows doubt adds `low confidence` to the
 block.
 
 ## Debrief file
@@ -30,10 +32,13 @@ block.
 `.claude/plan/quiz-<name>-debrief.md`. A header with the range and the score line, then
 one block per question in quiz order.
 
+The score line counts every label in this order: correct, partial, wrong, not sure,
+skipped. Leave out a label with a count of 0.
+
 ````markdown
 # Debrief: <name>
 
-Range `<base7>..<head7>` · 6 of 8 correct · 1 partial · 1 not sure
+Range `<base7>..<head7>` · 5 of 8 correct · 1 partial · 1 wrong · 1 skipped
 
 ## Q2 · When one record in a batch fails — partial
 
@@ -74,6 +79,9 @@ At close-out, add `## Findings` at the end of the debrief, from the intent answe
 - **One entry per "No, the code is wrong":** the question ID, the scenario, what the code
   does, the evidence, and the **intended behavior**.
 - **A "Needs a look" list** for each "Not sure — needs a look", with the same fields.
+- **An "Unsettled by the code" list** for each unsettled question in the key's
+  `## Dropped`: the gap, and the location of the text that leaves it open. No question
+  was asked, so these carry no intended behavior.
 
 The intended behavior comes only from an explicit intent note. Without one, write
 `unknown — not stated`. A quiz answer is a prediction, so it never stands in for intent.
@@ -81,4 +89,4 @@ The intended behavior comes only from an explicit intent note. Without one, writ
 Round-2 entries carry an `r2` tag. End the section with one line: hand these to
 `/review`, or fix them directly.
 
-When no intent answer is "No" or "Not sure", the section says `None.`
+When all three lists are empty, the section says `None.`

@@ -21,6 +21,10 @@ you write it before the quiz exists.
 [DEBRIEF-FORMAT.md](DEBRIEF-FORMAT.md) defines grading and the debrief: read it before
 step 11.
 
+**Plan mode.** This skill writes its files from step 3 on, so it runs outside plan mode.
+In plan mode, exit first with a one-line plan: "Run `/quiz-me` on <range>." The human
+reads the plan, so the key and the questions stay out of it.
+
 ## 1. Check Plannotator
 
 Use the `plannotator` tool when you have one, else `plannotator` on the `PATH`. With
@@ -103,9 +107,13 @@ runs share.
 ## 6. Write the key
 
 Draft every question into the key file, per [QUIZ-FORMAT.md](QUIZ-FORMAT.md), with its
-answer, its required facts, its reason, and its evidence at the head SHA. Drop any
-question the code does not settle, such as behavior that hangs on runtime config or an
-outside service.
+answer, its required facts, its reason, and its evidence at the head SHA.
+
+A question the code does not settle moves to the key's `## Dropped` section, with its
+reason. Mark it **unsettled** when the change itself leaves the behavior undefined, such
+as two steps with no stated order. An unsettled question is a spec gap, and it becomes a
+finding in step 12. Behavior that hangs on runtime config or an outside service is
+dropped, not unsettled.
 
 ## 7. Check the key against every wrong answer
 
@@ -119,8 +127,12 @@ batch.
   its own.
 - **Free text** stays only when its required facts follow from the code alone.
 
-Rewrite a question that fails and check it again, or drop it. Record the `Checked:` line
-on each entry that stays.
+Rewrite a question that fails and check it again, or move it to `## Dropped`. Record the
+`Checked:` line on each entry that stays.
+
+Then check every citation: `git show <head>:<path> | sed -n '<a>,<b>p'` for each cited
+range. Fix a range that is off, and drop a question whose cited lines do not support its
+answer.
 
 **Done when** every entry left in the key carries a `Checked:` line that disproves each
 wrong choice.
@@ -166,8 +178,8 @@ Grade each question and write `.claude/plan/quiz-<name>-debrief.md`, per
 ## 12. Close out
 
 1. Answer each follow-up annotation in chat.
-2. Write the debrief's `## Findings` from the intent answers, per
-   [DEBRIEF-FORMAT.md](DEBRIEF-FORMAT.md).
+2. Write the debrief's `## Findings` from the intent answers and the key's unsettled
+   questions, per [DEBRIEF-FORMAT.md](DEBRIEF-FORMAT.md).
 3. When at least one question was wrong, partial, not sure, or skipped, offer round 2 with
    `AskUserQuestion`: a few new questions on those areas. With none, end here.
 

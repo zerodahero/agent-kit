@@ -11,8 +11,13 @@ field, what a partly failed batch leaves behind, what two concurrent runs do. Na
 scenario in product terms, the way the human would describe it to a colleague.
 
 Leave out the names of classes, functions, and files. A question about which function
-does something tests recall of code, not of behavior. The exception is a change whose
-purpose is the API or the names themselves.
+does something tests recall of code, not of behavior. Name a thing only when the name is
+part of the behavior: an API the change adds, or an artifact the user sees.
+
+**A prompt or skill change has behavior too.** Its behavior is what the agent does: the
+order of its steps, what it writes, when it asks, what it carries between runs. Model
+those as the stages, branch points, and state. A named artifact the agent produces, such
+as a report section or a fix batch, is part of that behavior, so name it.
 
 ## Tiers
 
@@ -118,3 +123,15 @@ Range `<base40>..<head40>`.
   cites `base:path:line`.
 - **Checked** has one line per wrong choice, saying why it is false. A free-text entry
   names the plausible wrong answers it ruled out.
+
+The key ends with `## Dropped`: one line per question the code did not settle, with the
+reason. An unsettled one starts `Unsettled:` and names the gap, with the location of the
+text that leaves it open:
+
+```markdown
+## Dropped
+
+- Unsettled: when "Open a ticket" runs relative to the fix batch. The step list never
+  orders it (`SKILL.md:258-270`).
+- Depends on the retry count set at deploy time.
+```
