@@ -46,9 +46,12 @@ line count. A change with little behavior gets a short quiz, down to 1 question.
 
 ## Quiz file
 
-`.claude/plan/quiz-<name>.md`. A header, then the questions in tier order. Every
-question line starts with its ID and a few words of gloss, so each answer maps back to
-its key entry. Round 2 uses `R2-Q1` and on.
+`.claude/plan/quiz-<name>.md`. A header, then the questions in tier order.
+
+Every question line is its ID, then the question as one plain sentence, the way you
+would ask it aloud: `Q6 · What happens when an approved fix was already made by hand?`
+The ID maps each answer back to its key entry. Round 2 uses `R2-Q1` and on. Ask what
+*happens*: the intent check in the debrief asks what *should* happen.
 
 ````markdown
 # Quiz: <name>
@@ -57,7 +60,7 @@ Range `<base7>..<head7>`. Pick a choice or type an answer. Add a note to any que
 where you are guessing.
 
 :::question
-Q1 · Upload with an unknown customer: what happens to the record?
+Q1 · What happens to an uploaded record whose customer does not exist?
 
 A record arrives whose customer ID matches no customer.
 
@@ -68,7 +71,7 @@ A record arrives whose customer ID matches no customer.
 :::
 
 :::question-text
-Q2 · Batch with one failed record: what is saved, and what does the uploader see?
+Q2 · When one record in a batch fails, what is saved, and what does the uploader see?
 
 A batch of 4 records arrives. Records 1, 2, and 4 are valid. Record 3 fails validation.
 :::
@@ -92,7 +95,7 @@ Range `<base40>..<head40>`.
 - **Commit boundary:** each record commits on its own.
 - **Shared state:** none.
 
-## Q1 · Upload with an unknown customer
+## Q1 · A record whose customer does not exist
 
 - **Tier:** Edge
 - **Question:** the question line and context, exactly as the quiz shows them.

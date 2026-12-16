@@ -35,7 +35,7 @@ one block per question in quiz order.
 
 Range `<base7>..<head7>` · 6 of 8 correct · 1 partial · 1 not sure
 
-## Q2 · Batch with one failed record — partial
+## Q2 · When one record in a batch fails — partial
 
 **Your answer:** records 1, 2, and 4 are saved.
 
@@ -48,7 +48,7 @@ returns.
 **Evidence:** `src/upload/batch.ts:17`, `src/upload/report.ts:30`
 
 :::question
-Q2 · Batch with one failed record: is this what you intended?
+Q2 · Is this what you intended when one record in a batch fails?
 
 If not, add a note with what it should do.
 
@@ -58,8 +58,10 @@ If not, add a note with what it should do.
 :::
 ````
 
-- **Heading:** the question ID, its gloss, and its label, plus `low confidence` when a
-  note showed doubt.
+- **Heading:** the question ID, a short phrase naming its scenario, and its label, plus
+  `low confidence` when a note showed doubt.
+- **Intent question:** the ID, then one plain sentence that names the scenario:
+  `Q6 · Is this what you intended when an approved fix was already made by hand?`
 - **Why:** one or two sentences.
 - **Intent check:** ends every block labelled wrong, partial, or not sure. A correct or
   skipped block has none: a skip states no expectation to check. A skipped question
