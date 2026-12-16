@@ -107,6 +107,7 @@ Code; skills.sh copies the skills into Codex and other harnesses.
 | `glossary`                | skill                    | Claude Code                  | `/glossary`                                          | Checks the domain terms a branch introduces against the codebase and the glossary, asks you to confirm each word, then renames and records them.                                                                       | [Skills](#skills)                      |
 | `human-review`            | skill                    | Claude Code                  | `/human-review`                                      | Prepares a layered review you walk yourself, as a [korin](https://github.com/zerodahero/korin) wizard pinned to one range: purpose, design, flow, and test-name docs, then the full diff in tuicr.                     | [Skills](#skills)                      |
 | `plan-review`             | skill                    | Claude Code, plan mode       | `/plan-review [provider/model]`, or Claude offers it | Red-teams a plan with an opencode reviewer over several rounds, and records every finding in a ledger at the end of the plan. You see only the decisions that need you.                                                | [Plan review](#plan-review)            |
+| `quiz-me`                 | skill                    | Claude Code                  | `/quiz-me [base ref or PR]`                          | Quizzes you in Plannotator on what a branch or PR does: its flow, edge cases, and failure scenarios. It explains every answer with evidence from the code, and turns behavior you did not intend into findings.        | [Skills](#skills)                      |
 | `review`                  | skill                    | Claude Code                  | `/review`, `/review second [provider/model]`         | Reviews the branch with `code-reviewer`, merges any second reviews, and triages every finding into must fix, should fix, could fix, out of scope, and skip. It fixes and commits the must-fix findings without asking. | [Second review](#second-review)        |
 | `second-review`           | skill                    | opencode, Codex, Claude Code | `/second-review`                                     | An independent review from another harness or model. It writes its findings to a file for `/review` to merge, and edits nothing else.                                                                                  | [Second review](#second-review)        |
 | `code-reviewer`           | agent                    | Claude Code                  | `/review` runs it                                    | Reviews the branch diff against the repo's standards, traces the cross-file blast radius of each change, and checks the plan.                                                                                          | [Project overlay](#project-overlay)    |
@@ -129,6 +130,11 @@ a gitignore.
 `glossary` uses [Plannotator](https://github.com/backnotprop/plannotator) for the review
 step when it is installed. Without it, the skill asks through Claude Code's question
 prompts instead.
+
+`quiz-me` needs [Plannotator](https://github.com/backnotprop/plannotator), as the
+`plannotator` tool or on the `PATH`. It writes its quiz, answer key, and debrief to
+`.claude/plan/`, and never edits code. Reading a PR you have not checked out needs an
+authenticated `gh`.
 
 ## Output styles
 
