@@ -134,7 +134,8 @@ prompts instead.
 `quiz-me` needs [Plannotator](https://github.com/backnotprop/plannotator), as the
 `plannotator` tool or on the `PATH`. It writes its quiz, answer key, and debrief to
 `.claude/plan/`, and never edits code. Reading a PR you have not checked out needs an
-authenticated `gh`.
+authenticated `gh`. Run it outside plan mode. Before the quiz opens, a subagent answers
+it from the code alone, without the key, to check the key: one extra agent pass per quiz.
 
 ## Output styles
 
