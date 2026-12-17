@@ -55,6 +55,8 @@ line count. A change with little behavior gets a short quiz, down to 1 question.
 
 Every question line is its ID, then the question as one plain sentence, the way you
 would ask it aloud: `Q6 · What happens when an approved fix was already made by hand?`
+Ask about one behavior per question: a two-part question grades partial when the answer
+covers one part. Split it into two questions instead.
 Keep the sentence to about 20 words, so the list scans in Plannotator. The scenario's
 details go in the context lines below it. The ID maps each answer back to its key entry. Round 2 uses `R2-Q1` and on. Ask what
 *happens*: the intent check in the debrief asks what *should* happen.

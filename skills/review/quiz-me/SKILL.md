@@ -22,12 +22,14 @@ you write it before the quiz exists.
 step 12.
 
 **Plan mode.** This skill writes its files from step 3 on, so it runs outside plan mode.
-In plan mode, exit first with a one-line plan: "Run `/quiz-me` on <range>." The human
-reads the plan, so the key and the questions stay out of it.
+In plan mode, stop before step 1. Ask the human to leave plan mode (Shift+Tab in Claude
+Code) and run `/quiz-me` again. Leave plan mode only through the human: a plan you submit
+to exit becomes the branch's `current.md`, and `/review` then reviews against it.
 
 ## 1. Check Plannotator
 
-Use the `plannotator` tool when you have one, else `plannotator` on the `PATH`. With
+Use the `plannotator` tool when you have one, else `plannotator` on the `PATH`. A
+deferred tool counts: load it through tool search before its first call. With
 neither, stop and say `/quiz-me` needs [Plannotator](https://github.com/backnotprop/plannotator).
 
 ## 2. Pin the range
@@ -88,8 +90,12 @@ the range, and a PR may not be checked out at all.
 - `git show <head>:<path>` and `git show <base>:<path>` give whole files on each side.
 - `git grep -n <pattern> <head>` finds callers and consumers outside the diff.
 
+Write the full SHA into each command. When you hold it in a shell variable, write
+`"${head}:<path>"`: zsh reads `$head:s` as a modifier.
+
 Also collect the **claim**: the PR body, else `.claude/plan/current.md`, else the messages
-of `git log --reverse <base>..<head>`. The claim says what the change is *for*. Only the
+of `git log --reverse <base>..<head>`. Skip a `current.md` that only says to run
+`/quiz-me`: it is an old exit plan, not the change's plan. The claim says what the change is *for*. Only the
 code says what it *does*, so no answer in the key rests on the claim.
 
 **Done when** every changed file has been read at the head, and every modified or deleted
@@ -109,8 +115,11 @@ runs share.
 Draft every question into the key file, per [QUIZ-FORMAT.md](QUIZ-FORMAT.md), with its
 answer, its required facts, its reason, and its evidence at the head SHA.
 
-When step 3 found earlier runs on this range, read the question lines of their quiz
-files first. Ask about areas they did not cover, so a rerun teaches something new.
+When step 3 found earlier runs on this range, read their quiz files, and the `## Dropped`
+and `## Findings` sections of their keys and debriefs, first. Ask about areas they did not
+cover, so a rerun teaches something new. List only gaps they did not already list. When
+they already cover every stage, branch point, and failure path in the model, stop: say
+this range is quizzed out, and name the earlier debriefs.
 
 A question the code does not settle moves to the key's `## Dropped` section, with its
 reason. Mark it **unsettled** when the change itself leaves the behavior undefined, such
