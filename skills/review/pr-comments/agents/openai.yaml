@@ -1,0 +1,5 @@
+interface:
+  display_name: "PR Comments"
+  short_description: "Triage a PR's review comments and fix the must-fix ones"
+policy:
+  allow_implicit_invocation: false

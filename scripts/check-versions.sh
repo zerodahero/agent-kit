@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 manifests=(
   package.json
   .claude-plugin/plugin.json
-  plugins/plan-capture/.claude-plugin/plugin.json
+  plugins/workflow/.claude-plugin/plugin.json
 )
 
 expected=$(node -p "require('./${manifests[0]}').version")

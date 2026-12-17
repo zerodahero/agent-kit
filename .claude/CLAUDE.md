@@ -1,8 +1,8 @@
 # agent-kit
 
 This repo is the `zerodahero` marketplace. It ships two Claude Code plugins:
-`zerodahero-skills` from the repo root, and the opt-in `zerodahero-plan-capture` from
-`plugins/plan-capture/`. The root `package.json` and `opencode/plugin.js` also make the
+`zerodahero-skills` from the repo root, and the opt-in `zerodahero-workflow` from
+`plugins/workflow/`. The root `package.json` and `opencode/plugin.js` also make the
 repo an opencode v2 plugin, published to npm as `opencode-zerodahero`.
 
 ## Skills
@@ -43,8 +43,8 @@ repo an opencode v2 plugin, published to npm as `opencode-zerodahero`.
   checkout do not reach it.
 - To test edits, start a session with `claude --plugin-dir .` from the repo root.
 - `mise run plugin:update` refreshes the installed copy from this checkout's current
-  branch. `zerodahero-skills` updates only on a version bump. `zerodahero-plan-capture`
-  is read live from `plugins/plan-capture/`, so a `/reload-plugins` picks up its edits.
+  branch. `zerodahero-skills` updates only on a version bump. `zerodahero-workflow`
+  is read live from `plugins/workflow/`, so a `/reload-plugins` picks up its edits.
 - `mise.toml` pins Node, Python, uv, and every lint tool. CI reads the same file through
   `jdx/mise-action`. Renovate keeps the pins current.
 - `hk.pkl` defines the checks, including ruff, rumdl, and pytest through
@@ -60,7 +60,7 @@ repo an opencode v2 plugin, published to npm as `opencode-zerodahero`.
 
 - Both plugins and the npm package release together at one version.
   `scripts/check-versions.sh` fails when `package.json`, `.claude-plugin/plugin.json`,
-  or `plugins/plan-capture/.claude-plugin/plugin.json` differ.
+  or `plugins/workflow/.claude-plugin/plugin.json` differ.
 - To release, run `mise run release <version>` on a clean, up-to-date `main`. It refuses
   a version that is already tagged or already on npm, and a release with no commits
   since the last tag. It sets every manifest, prepends the git-cliff entry to
@@ -74,4 +74,4 @@ repo an opencode v2 plugin, published to npm as `opencode-zerodahero`.
   publisher on npmjs.com is updated to match.
 - A renamed or removed skill is a major bump.
 - Before you push, run `hk check --all`, `claude plugin validate . --strict`, and
-  `claude plugin validate plugins/plan-capture --strict`. CI runs the same checks.
+  `claude plugin validate plugins/workflow --strict`. CI runs the same checks.

@@ -1,7 +1,7 @@
 {
   "name": "zerodahero-skills",
   "version": "0.9.0",
-  "description": "General-purpose agent skills for planning, code review and naming: a plan red-team, a branch reviewer, a second-opinion reviewer for other harnesses, a layered review for humans, a behavior quiz, and a domain-term glossary check.",
+  "description": "General-purpose agent skills for the plan-to-PR workflow: a plan red-team, a branch reviewer, a second-opinion reviewer for other harnesses, a finish pass that chains review, glossary, test plan, and PR draft, PR comment triage, a learning pass that turns findings into rules, a layered review for humans, a behavior quiz, and a domain-term glossary check.",
   "author": {
     "name": "Zack Teska",
     "url": "https://github.com/zerodahero"
@@ -19,14 +19,25 @@
     "glossary",
     "naming",
     "domain-modeling",
-    "output-styles"
+    "output-styles",
+    "workflow",
+    "qa",
+    "test-plan",
+    "pr-comments",
+    "pr-description",
+    "learning"
   ],
   "skills": [
+    "./skills/review/finish",
     "./skills/review/glossary",
     "./skills/review/human-review",
+    "./skills/review/learn",
     "./skills/review/plan-review",
+    "./skills/review/pr-comments",
+    "./skills/review/pr-description",
     "./skills/review/quiz-me",
     "./skills/review/review",
-    "./skills/review/second-review"
+    "./skills/review/second-review",
+    "./skills/review/test-plan"
   ]
 }

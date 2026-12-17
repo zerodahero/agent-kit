@@ -44,7 +44,7 @@ grep -qF "## [$version]" CHANGELOG.md && fail "CHANGELOG.md already has a $versi
 git-cliff --unreleased --tag "$tag" 2>/dev/null | grep -qF "## [$version]" \
   || fail "no commits to release since the last tag."
 
-manifests=(package.json .claude-plugin/plugin.json plugins/plan-capture/.claude-plugin/plugin.json)
+manifests=(package.json .claude-plugin/plugin.json plugins/workflow/.claude-plugin/plugin.json)
 for manifest in "${manifests[@]}"; do
   # Replace the first "version" value only, so the file keeps its layout. The JS template
   # literal is meant for node, not the shell.

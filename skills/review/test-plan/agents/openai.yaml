@@ -1,0 +1,3 @@
+interface:
+  display_name: "Test Plan"
+  short_description: "Write a manual QA plan for a change a person must see"

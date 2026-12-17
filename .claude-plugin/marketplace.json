@@ -21,14 +21,15 @@
       ]
     },
     {
-      "name": "zerodahero-plan-capture",
-      "source": "./plugins/plan-capture",
-      "description": "Copies every plan you approve into .claude/plan/ in the repo, numbered, with current.md pointing at the latest.",
+      "name": "zerodahero-workflow",
+      "source": "./plugins/workflow",
+      "description": "Workflow hooks for plan mode: copies every approved plan into .claude/plan/, refuses a plan with no closed plan review, and tells the agent to run finish once the plan is built.",
       "category": "productivity",
       "keywords": [
         "plan-mode",
         "plans",
-        "hooks"
+        "hooks",
+        "workflow"
       ]
     }
   ]
