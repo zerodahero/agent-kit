@@ -24,9 +24,9 @@ that matches, top to bottom:
 | `Skipped`, or no answer for the ID                 | skipped                                                                                     |
 
 Text that states no behavior grades as skipped: it states no expectation to check. That
-covers "no idea", and a bare name, ID, or token with no outcome, such as `O1`. A joke
-grades as skipped even when it names a behavior. When you cannot tell a joke from a real
-answer, grade it as written.
+covers "no idea", text off the topic, and a bare name, ID, or token with no outcome, such
+as `O1`. An answer that names a behavior grades as written, however unlikely it sounds:
+an exaggeration is still a prediction, and the intent check lets the human wave it off.
 
 A required fact counts only when the answer states it as an outcome. A `Note:` never
 changes the label. A note that shows doubt adds `low confidence` to the block.
@@ -35,6 +35,8 @@ changes the label. A note that shows doubt adds `low confidence` to the block.
 
 `.claude/plan/quiz-<name>-debrief.md`. A header with the range and the score line, then
 one block per question in quiz order.
+
+When step 8 did not run, the header adds a line: `The key had no independent check.`
 
 The score line counts every label in this order: correct, partial, wrong, not sure,
 skipped. Leave out a label with a count of 0.

@@ -19,7 +19,7 @@ you write it before the quiz exists.
 
 [QUIZ-FORMAT.md](QUIZ-FORMAT.md) defines the quiz and the key: read it before step 5.
 [DEBRIEF-FORMAT.md](DEBRIEF-FORMAT.md) defines grading and the debrief: read it before
-step 11.
+step 12.
 
 **Plan mode.** This skill writes its files from step 3 on, so it runs outside plan mode.
 In plan mode, exit first with a one-line plan: "Run `/quiz-me` on <range>." The human
@@ -140,20 +140,48 @@ answer.
 **Done when** every entry left in the key carries a `Checked:` line that disproves each
 wrong choice.
 
-## 8. Count
+## 8. Check the key independently
+
+Step 7 catches a weak citation. It cannot catch a misreading you are sure of, so a
+**blind** reader answers the quiz too. Dispatch one fresh subagent. Give it only:
+
+- the base and head SHAs, and the rule to read code only through `git show`, `git diff`,
+  and `git grep` at those SHAs;
+- every question, with its context and choices, exactly as the quiz will show them.
+
+Leave out the key, the behavior model, and the claim. Ask it to answer each question as
+the key does: a choice, or the facts for free text, each with its `path:line` evidence.
+"The code does not settle this" is an answer too.
+
+Compare each answer with the key. The subagent's answer is evidence, not authority:
+
+- **They agree:** record `Independent: agrees`.
+- **They differ:** trace both answers through the code again. When the key is wrong, fix
+  it and run step 7 on that question again. When both hold, the question is ambiguous:
+  rewrite it and check it again, or move it to `## Dropped`. When the key holds, record
+  why the other answer fails: `Independent: chose <answer>; <why it fails>`.
+- **The subagent found the code does not settle it:** check whether it is right. If so,
+  move the question to `## Dropped`.
+
+With no subagent tool in the harness, skip this step. Record `Independent: not run` on
+each entry, and say so in the debrief header.
+
+**Done when** every entry left in the key carries an `Independent:` line.
+
+## 9. Count
 
 Any number of questions from 1 runs: a small change gets a short quiz. With 0 left, stop
 and say the change has no behavior the code settles. Keep the key file. Never add a
 question only to reach a count.
 
-## 9. Write the quiz
+## 10. Write the quiz
 
 Write `.claude/plan/quiz-<name>.md` from the key, per [QUIZ-FORMAT.md](QUIZ-FORMAT.md). It
 holds the questions and their choices, and no answer, reason, or evidence.
 
-## 10. Open the quiz
+## 11. Open the quiz
 
-Open the quiz with the first transport that applies. Open the debrief in steps 11 and 13
+Open the quiz with the first transport that applies. Open the debrief in steps 12 and 14
 the same way.
 
 - **The `plannotator` tool:** the `annotate` action, the file as `target`, no gate. End
@@ -165,9 +193,9 @@ the same way.
 
 When the quiz session closes with no feedback, or fails, stop. Grade nothing, and say the
 quiz file stays for a rerun. A debrief session that closes with no feedback still goes on
-to step 12, with no intent answers.
+to step 13, with no intent answers.
 
-## 11. Grade and write the debrief
+## 12. Grade and write the debrief
 
 Map each answer to its key entry by the ID at the start of its question line. Plannotator
 also numbers each answer `### Q<n>`: that ordinal counts the blocks in the file, so it
@@ -177,12 +205,12 @@ round's key.
 Grade each question and write `.claude/plan/quiz-<name>-debrief.md`, per
 [DEBRIEF-FORMAT.md](DEBRIEF-FORMAT.md). End it with `## Findings`, holding the key's
 unsettled questions now: they come from the code, so they need no answer from the human.
-Open the debrief by the transport from step 10, and wait.
+Open the debrief by the transport from step 11, and wait.
 
 **Done when** the debrief holds one block per question in the key, and its findings hold
 every unsettled question.
 
-## 12. Close out
+## 13. Close out
 
 1. Answer each follow-up annotation in chat.
 2. Add the entries from the intent answers to the debrief's `## Findings`, per
@@ -192,9 +220,9 @@ every unsettled question.
 
 You never edit code. The findings are the human's to fix or hand to `/review`.
 
-## 13. Round 2
+## 14. Round 2
 
-On yes, run steps 5 to 12 on those areas only, with these changes:
+On yes, run steps 5 to 13 on those areas only, with these changes:
 
 - Up to 5 new questions, with IDs `R2-Q1` and on. The key and quiz files use the name
   `<name>-r2`.

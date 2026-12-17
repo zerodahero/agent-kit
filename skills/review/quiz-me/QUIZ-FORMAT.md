@@ -115,6 +115,7 @@ Range `<base40>..<head40>`.
   - Saved and flagged: no save path runs after a validation failure
     (`src/upload/batch.ts:19`).
   - Whole batch fails: the loop catches the error per record (`src/upload/batch.ts:21`).
+- **Independent:** agrees
 ````
 
 - **Answer** is the correct choice, the correct set for multi choice, or `free text` for
@@ -126,6 +127,8 @@ Range `<base40>..<head40>`.
   `base:path:line`.
 - **Checked** has one line per wrong choice, saying why it is false. A free-text entry
   names the plausible wrong answers it ruled out.
+- **Independent** records the blind reader's answer from step 8: `agrees`, the other
+  answer and why it fails, or `not run`.
 
 The key ends with `## Dropped`: one line per question the code did not settle, with the
 reason. An unsettled one starts `Unsettled:` and names the gap, with the location of the
