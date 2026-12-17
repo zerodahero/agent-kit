@@ -23,9 +23,13 @@ that matches, top to bottom:
 | Free text, or `Other:` text on any question        | correct with every required fact, partial with some, wrong with none or a contradicting one |
 | `Skipped`, or no answer for the ID                 | skipped                                                                                     |
 
-Text that states no behavior, such as a joke or "no idea", grades as skipped: it states
-no expectation to check. A `Note:` never changes the label. A note that shows doubt adds `low confidence` to the
-block.
+Text that states no behavior grades as skipped: it states no expectation to check. That
+covers "no idea", and a bare name, ID, or token with no outcome, such as `O1`. A joke
+grades as skipped even when it names a behavior. When you cannot tell a joke from a real
+answer, grade it as written.
+
+A required fact counts only when the answer states it as an outcome. A `Note:` never
+changes the label. A note that shows doubt adds `low confidence` to the block.
 
 ## Debrief file
 
@@ -53,11 +57,11 @@ returns.
 **Evidence:** `src/upload/batch.ts:17`, `src/upload/report.ts:30`
 
 :::question
-Q2 · Is this what you intended when one record in a batch fails?
+Q2 · Is this the behavior you want when one record in a batch fails?
 
 If not, add a note with what it should do.
 
-- [ ] Yes, I misread it
+- [ ] Yes, keep it
 - [ ] No, the code is wrong
 - [ ] Not sure — needs a look
 :::
@@ -66,7 +70,8 @@ If not, add a note with what it should do.
 - **Heading:** the question ID, a short phrase naming its scenario, and its label, plus
   `low confidence` when a note showed doubt.
 - **Intent question:** the ID, then one plain sentence that names the scenario:
-  `Q6 · Is this what you intended when an approved fix was already made by hand?`
+  `Q6 · Is this the behavior you want when an approved fix was already made by hand?`
+  It asks what the human wants, so it fits a not-sure answer too.
 - **Why:** one or two sentences.
 - **Intent check:** ends every block labelled wrong, partial, or not sure. A correct or
   skipped block has none: a skip states no expectation to check. A skipped question
@@ -74,7 +79,13 @@ If not, add a note with what it should do.
 
 ## Findings
 
-At close-out, add `## Findings` at the end of the debrief, from the intent answers:
+The debrief ends with `## Findings`, in two passes:
+
+- **When you write the debrief:** the "Unsettled by the code" list. It comes from the
+  code alone, so it survives a debrief closed without answers.
+- **At close-out:** the entries from the intent answers.
+
+The lists:
 
 - **One entry per "No, the code is wrong":** the question ID, the scenario, what the code
   does, the evidence, and the **intended behavior**.

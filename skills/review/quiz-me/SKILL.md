@@ -1,6 +1,6 @@
 ---
 name: quiz-me
-description: Quiz the user on what this branch or PR does — its flow, edge cases, and failure scenarios — in Plannotator, then explain every answer and flag behavior they did not intend
+description: Quiz the user on what this branch or PR does — its flow, edge cases, and failure scenarios — in Plannotator, then explain every answer and flag behavior they did not intend. Run it outside plan mode
 argument-hint: "[base ref | PR number or URL]"
 disable-model-invocation: true
 ---
@@ -109,6 +109,9 @@ runs share.
 Draft every question into the key file, per [QUIZ-FORMAT.md](QUIZ-FORMAT.md), with its
 answer, its required facts, its reason, and its evidence at the head SHA.
 
+When step 3 found earlier runs on this range, read the question lines of their quiz
+files first. Ask about areas they did not cover, so a rerun teaches something new.
+
 A question the code does not settle moves to the key's `## Dropped` section, with its
 reason. Mark it **unsettled** when the change itself leaves the behavior undefined, such
 as two steps with no stated order. An unsettled question is a spec gap, and it becomes a
@@ -160,8 +163,9 @@ the same way.
   Plannotator documents. In another harness, run it blocking, with the longest timeout
   the harness allows. Read stdout when it exits.
 
-When the session closes with no feedback, or fails, stop. Grade nothing, and write no
-findings. Say the quiz file stays for a rerun.
+When the quiz session closes with no feedback, or fails, stop. Grade nothing, and say the
+quiz file stays for a rerun. A debrief session that closes with no feedback still goes on
+to step 12, with no intent answers.
 
 ## 11. Grade and write the debrief
 
@@ -171,15 +175,18 @@ can name a different question than the ID. Ignore an answer whose ID is not in t
 round's key.
 
 Grade each question and write `.claude/plan/quiz-<name>-debrief.md`, per
-[DEBRIEF-FORMAT.md](DEBRIEF-FORMAT.md). Open it by the transport from step 10, and wait.
+[DEBRIEF-FORMAT.md](DEBRIEF-FORMAT.md). End it with `## Findings`, holding the key's
+unsettled questions now: they come from the code, so they need no answer from the human.
+Open the debrief by the transport from step 10, and wait.
 
-**Done when** the debrief holds one block per question in the key.
+**Done when** the debrief holds one block per question in the key, and its findings hold
+every unsettled question.
 
 ## 12. Close out
 
 1. Answer each follow-up annotation in chat.
-2. Write the debrief's `## Findings` from the intent answers and the key's unsettled
-   questions, per [DEBRIEF-FORMAT.md](DEBRIEF-FORMAT.md).
+2. Add the entries from the intent answers to the debrief's `## Findings`, per
+   [DEBRIEF-FORMAT.md](DEBRIEF-FORMAT.md).
 3. When at least one question was wrong, partial, not sure, or skipped, offer round 2 with
    `AskUserQuestion`: a few new questions on those areas. With none, end here.
 

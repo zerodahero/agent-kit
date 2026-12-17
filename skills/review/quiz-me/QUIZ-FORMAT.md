@@ -55,7 +55,8 @@ line count. A change with little behavior gets a short quiz, down to 1 question.
 
 Every question line is its ID, then the question as one plain sentence, the way you
 would ask it aloud: `Q6 · What happens when an approved fix was already made by hand?`
-The ID maps each answer back to its key entry. Round 2 uses `R2-Q1` and on. Ask what
+Keep the sentence to about 20 words, so the list scans in Plannotator. The scenario's
+details go in the context lines below it. The ID maps each answer back to its key entry. Round 2 uses `R2-Q1` and on. Ask what
 *happens*: the intent check in the debrief asks what *should* happen.
 
 ````markdown
@@ -111,16 +112,18 @@ Range `<base40>..<head40>`.
   the next record.
 - **Evidence:** `src/upload/validate.ts:42`, `src/upload/batch.ts:17`
 - **Checked:**
-  - Saved and flagged: no save path runs after a validation failure (`batch.ts:19`).
-  - Whole batch fails: the loop catches the error per record (`batch.ts:21`).
+  - Saved and flagged: no save path runs after a validation failure
+    (`src/upload/batch.ts:19`).
+  - Whole batch fails: the loop catches the error per record (`src/upload/batch.ts:21`).
 ````
 
 - **Answer** is the correct choice, the correct set for multi choice, or `free text` for
   a text question.
 - **Required facts** are what a full answer states, for every question, so a typed
   `Other:` answer to a choice question can be graded as well as a text answer.
-- **Evidence** cites `path:line` at the head SHA. A line that exists only at the base
-  cites `base:path:line`.
+- **Evidence** cites `path:line` at the head SHA, with the path from the repo root, in
+  the key and the debrief alike. A line that exists only at the base cites
+  `base:path:line`.
 - **Checked** has one line per wrong choice, saying why it is false. A free-text entry
   names the plausible wrong answers it ruled out.
 
@@ -132,6 +135,6 @@ text that leaves it open:
 ## Dropped
 
 - Unsettled: when "Open a ticket" runs relative to the fix batch. The step list never
-  orders it (`SKILL.md:258-270`).
+  orders it (`skills/review/review/SKILL.md:258-270`).
 - Depends on the retry count set at deploy time.
 ```
