@@ -3,6 +3,12 @@
 Every release ships the `zerodahero-skills` and `zerodahero-plan-capture` plugins and the
 `opencode-zerodahero` npm package at one version.
 
+## [0.9.0] - 2026-12-17
+
+### Added
+
+- Add quiz-me skill (#12)
+
 ## [0.8.0] - 2026-12-15
 
 ### Added
