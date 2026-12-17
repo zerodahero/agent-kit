@@ -1,0 +1,5 @@
+interface:
+  display_name: "Quiz Me"
+  short_description: "Quiz yourself on a branch's behavior before approving"
+policy:
+  allow_implicit_invocation: false
