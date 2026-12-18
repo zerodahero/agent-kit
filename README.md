@@ -109,7 +109,7 @@ Turn off the gate with `ZERODAHERO_PLAN_GATE=off`, and the nudge with
 `ZERODAHERO_SECOND_MODEL` (such as `openai/gpt-5`) there too, and `finish` runs the
 second review on that model.
 
-Before 1.0.0 this plugin was `zerodahero-plan-capture`. Uninstall that one, then install
+Before 0.10.0 this plugin was `zerodahero-plan-capture`. Uninstall that one, then install
 `zerodahero-workflow`.
 
 ## Index
