@@ -1,6 +1,6 @@
 {
   "name": "zerodahero-workflow",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Workflow hooks for plan mode: copies every approved plan into .claude/plan/, refuses a plan with no closed plan review, and tells the agent to run finish once the plan is built.",
   "author": {
     "name": "Zack Teska",

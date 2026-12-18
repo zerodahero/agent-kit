@@ -1,6 +1,6 @@
 {
   "name": "zerodahero-skills",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "General-purpose agent skills for the plan-to-PR workflow: a plan red-team, a branch reviewer, a second-opinion reviewer for other harnesses, a finish pass that chains review, glossary, test plan, and PR draft, PR comment triage, a learning pass that turns findings into rules, a layered review for humans, a behavior quiz, and a domain-term glossary check.",
   "author": {
     "name": "Zack Teska",
