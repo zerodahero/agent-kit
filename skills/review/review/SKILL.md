@@ -6,7 +6,7 @@ disable-model-invocation: true
 ---
 
 The **plan folder** is `.claude/plan/` at the repo's git top level. It holds plans, which
-the `zerodahero-plan-capture` plugin writes when it is installed, and every review report.
+the `zerodahero-workflow` plugin writes when it is installed, and every review report.
 When you write to it, create `.claude/plan/.gitignore` containing `*` if that file is
 missing, so the folder never shows up in `git status`.
 
@@ -34,7 +34,7 @@ this order and stop at the first that hits:
 
 1. `$ARGUMENTS` names a path that exists. That is the plan.
 2. `$ARGUMENTS` is a bare number. The plan is `.claude/plan/<number, zero-padded to
-   three digits>.md`, matching how the plan-capture hook names its files.
+   three digits>.md`, matching how the workflow plugin's capture hook names its files.
 3. `.claude/plan/current.md` exists. That is the plan.
 4. A plan was approved in this session. That plan's file is the plan.
 5. Nothing matched. There is no plan, and the agent reviews without one.

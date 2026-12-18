@@ -1,0 +1,5 @@
+interface:
+  display_name: "Learn"
+  short_description: "Turn a merged PR's review findings into rules"
+policy:
+  allow_implicit_invocation: false

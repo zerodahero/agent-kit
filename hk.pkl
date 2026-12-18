@@ -60,7 +60,14 @@ local linters = new Mapping<String, Step> {
     check = "node --check opencode/plugin.js && node --test 'tests/opencode/*.test.js'"
   }
   ["pytest"] {
-    glob = List("skills/review/plan-review/*.py", "tests/**/*.py", "pyproject.toml", "uv.lock")
+    glob =
+      List(
+        "skills/review/plan-review/*.py",
+        "plugins/workflow/scripts/*",
+        "tests/**/*.py",
+        "pyproject.toml",
+        "uv.lock",
+      )
     check = "uv run --frozen pytest -q"
   }
   ["skills-manifest"] {
@@ -86,7 +93,7 @@ local linters = new Mapping<String, Step> {
       List(
         ".claude-plugin/plugin.json",
         "package.json",
-        "plugins/plan-capture/.claude-plugin/plugin.json",
+        "plugins/workflow/.claude-plugin/plugin.json",
       )
     check = "scripts/check-versions.sh"
   }

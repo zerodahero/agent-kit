@@ -20,7 +20,7 @@ run = [
   'echo "Updating from $(git branch --show-current) at $(git rev-parse --short HEAD)"',
   "claude plugin marketplace update zerodahero",
   "claude plugin update zerodahero-skills@zerodahero",
-  "claude plugin update zerodahero-plan-capture@zerodahero",
+  "claude plugin update zerodahero-workflow@zerodahero",
   "echo 'Run /reload-plugins, or restart Claude Code, to load the update.'",
 ]
 

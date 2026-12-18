@@ -85,36 +85,58 @@ An agent file does not update with the plugin. Download it again after each rele
 changes it. 0.7.0 does: the agent now denies `rg --pre`, which runs any command, and
 allows only `git branch --show-current` instead of every `git branch` form.
 
-### Plan capture (optional)
+### Workflow hooks (optional)
 
 ```text
-/plugin install zerodahero-plan-capture@zerodahero
+/plugin install zerodahero-workflow@zerodahero
 ```
 
-Each time you approve a plan, this copies it into `.claude/plan/NNN.md` in the repo and
-updates `.claude/plan/current.md`. `/review` and `/second-review` then find the plan
-without a path. The folder ignores itself, so it never shows up in `git status`.
+Three hooks on plan mode's `ExitPlanMode`:
+
+- **Capture.** Each plan is copied into `.claude/plan/NNN.md` in the repo, and
+  `.claude/plan/current.md` points at the latest. `/review` and `/second-review` then find
+  the plan without a path. The folder ignores itself, so it never shows up in
+  `git status`.
+- **Plan gate.** A plan reaches you only once it has a plan-review ledger with status
+  `converged` or `escalated`, or a line `Plan review: skipped — <reason>`. Otherwise the
+  agent is told to run `plan-review` or add the skip line. A refused plan is not
+  captured.
+- **Finish nudge.** Once you approve a plan, the agent is told to run `finish` when the
+  implementation is done.
+
+Turn off the gate with `ZERODAHERO_PLAN_GATE=off`, and the nudge with
+`ZERODAHERO_FINISH_NUDGE=off`, in the shell that starts Claude Code. Set
+`ZERODAHERO_SECOND_MODEL` (such as `openai/gpt-5`) there too, and `finish` runs the
+second review on that model.
+
+Before 1.0.0 this plugin was `zerodahero-plan-capture`. Uninstall that one, then install
+`zerodahero-workflow`.
 
 ## Index
 
 Everything the kit ships. Each skill appears as `/zerodahero-skills:<skill>` in Claude
 Code; skills.sh copies the skills into Codex and other harnesses.
 
-| Name                      | Kind                     | Runs in                      | Start it with                                        | What it does                                                                                                                                                                                                           | More                                   |
-| ------------------------- | ------------------------ | ---------------------------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| `zerodahero-skills`       | plugin                   | Claude Code                  | `/plugin install zerodahero-skills@zerodahero`       | Ships the skills below, the `code-reviewer` agent, and the `neurospicy` output style.                                                                                                                                  | [Install](#install)                    |
-| `zerodahero-plan-capture` | plugin, opt-in           | Claude Code                  | `/plugin install zerodahero-plan-capture@zerodahero` | Copies each plan you approve into `.claude/plan/`, so `/review` finds it without a path.                                                                                                                               | [Plan capture](#plan-capture-optional) |
-| `glossary`                | skill                    | Claude Code                  | `/glossary`                                          | Checks the domain terms a branch introduces against the codebase and the glossary, asks you to confirm each word, then renames and records them.                                                                       | [Skills](#skills)                      |
-| `human-review`            | skill                    | Claude Code                  | `/human-review`                                      | Prepares a layered review you walk yourself, as a [korin](https://github.com/zerodahero/korin) wizard pinned to one range: purpose, design, flow, and test-name docs, then the full diff in tuicr.                     | [Skills](#skills)                      |
-| `plan-review`             | skill                    | Claude Code, plan mode       | `/plan-review [provider/model]`, or Claude offers it | Red-teams a plan with an opencode reviewer over several rounds, and records every finding in a ledger at the end of the plan. You see only the decisions that need you.                                                | [Plan review](#plan-review)            |
-| `quiz-me`                 | skill                    | Claude Code                  | `/quiz-me [base ref or PR]`                          | Quizzes you in Plannotator on what a branch or PR does: its flow, edge cases, and failure scenarios. It explains every answer with evidence from the code, and turns behavior you did not intend into findings.        | [Skills](#skills)                      |
-| `review`                  | skill                    | Claude Code                  | `/review`, `/review second [provider/model]`         | Reviews the branch with `code-reviewer`, merges any second reviews, and triages every finding into must fix, should fix, could fix, out of scope, and skip. It fixes and commits the must-fix findings without asking. | [Second review](#second-review)        |
-| `second-review`           | skill                    | opencode, Codex, Claude Code | `/second-review`                                     | An independent review from another harness or model. It writes its findings to a file for `/review` to merge, and edits nothing else.                                                                                  | [Second review](#second-review)        |
-| `code-reviewer`           | agent                    | Claude Code                  | `/review` runs it                                    | Reviews the branch diff against the repo's standards, traces the cross-file blast radius of each change, and checks the plan.                                                                                          | [Project overlay](#project-overlay)    |
-| `plan-reviewer`           | agent, installed by hand | opencode                     | `/plan-review` runs it                               | The read-only plan reviewer: reads the repo, runs read-only `git` and search commands, and writes only its report.                                                                                                     | [Plan review](#plan-review)            |
-| `second-reviewer`         | agent, installed by hand | opencode                     | `/second-review` uses it                             | Guards `/second-review` in opencode: it writes only its report file and runs only read-only shell commands.                                                                                                            | [opencode](#opencode)                  |
-| `neurospicy`              | output style             | Claude Code                  | `/output-style`                                      | Replies that lead with the point, in plain short sentences, with full progress each phase and one next step.                                                                                                           | [Output styles](#output-styles)        |
-| `opencode-zerodahero`     | npm package              | opencode                     | `opencode plugin add opencode-zerodahero`            | Adds the `second-review` skill and the `/second-review` command to opencode.                                                                                                                                           | [opencode](#opencode)                  |
+| Name                  | Kind                     | Runs in                      | Start it with                                                       | What it does                                                                                                                                                                                                           | More                                       |
+| --------------------- | ------------------------ | ---------------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| `zerodahero-skills`   | plugin                   | Claude Code                  | `/plugin install zerodahero-skills@zerodahero`                      | Ships the skills below, the `code-reviewer` agent, and the `neurospicy` output style.                                                                                                                                  | [Install](#install)                        |
+| `zerodahero-workflow` | plugin, opt-in           | Claude Code                  | `/plugin install zerodahero-workflow@zerodahero`                    | Hooks on plan mode: copies each approved plan into `.claude/plan/`, refuses a plan with no closed plan review, and tells the agent to run `finish` once the plan is built.                                             | [Workflow hooks](#workflow-hooks-optional) |
+| `finish`              | skill                    | Claude Code                  | `/finish [provider/model]`, or Claude runs it after a plan is built | Runs the passes after an implementation: `review` with a second reviewer, `glossary`, the test-plan decision, and a PR draft. It hands you every decision at once.                                                     | [Skills](#skills)                          |
+| `glossary`            | skill                    | Claude Code                  | `/glossary`                                                         | Checks the domain terms a branch introduces against the codebase and the glossary, asks you to confirm each word, then renames and records them.                                                                       | [Skills](#skills)                          |
+| `human-review`        | skill                    | Claude Code                  | `/human-review`                                                     | Prepares a layered review you walk yourself, as a [korin](https://github.com/zerodahero/korin) wizard pinned to one range: purpose, design, flow, and test-name docs, then the full diff in tuicr.                     | [Skills](#skills)                          |
+| `learn`               | skill                    | Claude Code                  | `/learn [PR or branch]`                                             | After a PR merges, turns its fixed findings into rules: a lint rule, a test, a rules-file line, or a review note, strongest first.                                                                                     | [Skills](#skills)                          |
+| `plan-review`         | skill                    | Claude Code, plan mode       | `/plan-review [provider/model]`, or Claude offers it                | Red-teams a plan with an opencode reviewer over several rounds, and records every finding in a ledger at the end of the plan. You see only the decisions that need you.                                                | [Plan review](#plan-review)                |
+| `pr-comments`         | skill                    | Claude Code                  | `/pr-comments [PR number]`                                          | Triages a PR's open review comments into `review`'s buckets, fixes the must-fix ones, and replies and resolves once you push.                                                                                          | [Skills](#skills)                          |
+| `pr-description`      | skill                    | Claude Code                  | `/pr-description [base ref]`, or `finish` runs it                   | Drafts a Conventional Commits title and a PR description into `.claude/plan/`, from the plan, commits, review, and test plan.                                                                                          | [Skills](#skills)                          |
+| `quiz-me`             | skill                    | Claude Code                  | `/quiz-me [base ref or PR]`                                         | Quizzes you in Plannotator on what a branch or PR does: its flow, edge cases, and failure scenarios. It explains every answer with evidence from the code, and turns behavior you did not intend into findings.        | [Skills](#skills)                          |
+| `review`              | skill                    | Claude Code                  | `/review`, `/review second [provider/model]`                        | Reviews the branch with `code-reviewer`, merges any second reviews, and triages every finding into must fix, should fix, could fix, out of scope, and skip. It fixes and commits the must-fix findings without asking. | [Second review](#second-review)            |
+| `second-review`       | skill                    | opencode, Codex, Claude Code | `/second-review`                                                    | An independent review from another harness or model. It writes its findings to a file for `/review` to merge, and edits nothing else.                                                                                  | [Second review](#second-review)            |
+| `test-plan`           | skill                    | Claude Code                  | `/test-plan`, or `finish` runs it                                   | Writes a manual QA plan under `test-plans/`: a korin wizard for what a person must judge, and an extended plan for a browser agent. Skips changes tests cover better.                                                  | [Skills](#skills)                          |
+| `code-reviewer`       | agent                    | Claude Code                  | `/review` runs it                                                   | Reviews the branch diff against the repo's standards, traces the cross-file blast radius of each change, and checks the plan.                                                                                          | [Project overlay](#project-overlay)        |
+| `plan-reviewer`       | agent, installed by hand | opencode                     | `/plan-review` runs it                                              | The read-only plan reviewer: reads the repo, runs read-only `git` and search commands, and writes only its report.                                                                                                     | [Plan review](#plan-review)                |
+| `second-reviewer`     | agent, installed by hand | opencode                     | `/second-review` uses it                                            | Guards `/second-review` in opencode: it writes only its report file and runs only read-only shell commands.                                                                                                            | [opencode](#opencode)                      |
+| `neurospicy`          | output style             | Claude Code                  | `/output-style`                                                     | Replies that lead with the point, in plain short sentences, with full progress each phase and one next step.                                                                                                           | [Output styles](#output-styles)            |
+| `opencode-zerodahero` | npm package              | opencode                     | `opencode plugin add opencode-zerodahero`                           | Adds the `second-review` skill and the `/second-review` command to opencode.                                                                                                                                           | [opencode](#opencode)                      |
 
 ## Skills
 
@@ -136,6 +158,13 @@ prompts instead.
 `.claude/plan/`, and never edits code. Reading a PR you have not checked out needs an
 authenticated `gh`. Run it outside plan mode. Before the quiz opens, a subagent answers
 it from the code alone, without the key, to check the key: one extra agent pass per quiz.
+
+`test-plan` needs [korin](https://zerodahero.github.io/korin/). It keeps each repo's
+stack, accounts, and sign-in commands in `test-plans/REFERENCE.md`, and drafts that file
+for you to confirm the first time it runs in a repo.
+
+`pr-comments` and `learn` need an authenticated `gh`. Neither pushes: `pr-comments`
+replies to threads only after you confirm the fixes are pushed.
 
 ## Output styles
 
@@ -240,7 +269,7 @@ The reviewer's model provider receives the full plan, the ledger, and any source
 reviewer reads. opencode keeps the session in its own store. Delete a finished review
 with `opencode session delete <id>`, using the `Session` ID from the plan's ledger.
 
-With `zerodahero-plan-capture` installed, `ExitPlanMode` writes `.claude/plan/current.md`
+With `zerodahero-workflow` installed, `ExitPlanMode` writes `.claude/plan/current.md`
 before you approve the plan, so `/review` can pick up a draft you rejected. `plan-review`
 copies the approved plan there again once you approve it.
 

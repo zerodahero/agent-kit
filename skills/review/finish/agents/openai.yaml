@@ -1,0 +1,3 @@
+interface:
+  display_name: "Finish"
+  short_description: "Run review, glossary, test plan, and PR draft"

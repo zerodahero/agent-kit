@@ -5,7 +5,7 @@
 header = """
 # Changelog
 
-Every release ships the `zerodahero-skills` and `zerodahero-plan-capture` plugins and the
+Every release ships the `zerodahero-skills` and `zerodahero-workflow` plugins and the
 `opencode-zerodahero` npm package at one version.
 """
 body = """
