@@ -44,7 +44,7 @@ repo an opencode v2 plugin, published to npm as `opencode-zerodahero`.
 - To test edits, start a session from the repo root with `claude --plugin-dir .`, or
   `claude --plugin-dir plugins/workflow` for the workflow plugin.
 - `mise run plugin:update` refreshes the installed copies from this checkout's current
-  branch. `zerodahero-skills` updates only on a version bump.
+  branch. Both plugins update only on a version bump. A new commit alone changes nothing.
 - `mise.toml` pins Node, Python, uv, and every lint tool. CI reads the same file through
   `jdx/mise-action`. Renovate keeps the pins current.
 - `hk.pkl` defines the checks, including ruff, rumdl, and pytest through
